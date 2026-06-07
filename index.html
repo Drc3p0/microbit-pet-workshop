@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>micro:pet friend - Create Your Own micro:bit Tamagotchi</title>
+  <meta name="description" content="A 4-week creative hardware and coding workshop for kids (ages 8-14) to build and customize their own physical micro:bit virtual pet.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* CSS micro:bit Simulator Styling */
+    .simulator-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .microbit-board {
+      width: 250px;
+      height: 200px;
+      background-color: #1a2a36; /* Midnight Blue Board */
+      border: 4px solid #fff;
+      border-radius: 12px;
+      position: relative;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 15px 15px 5px;
+      box-sizing: border-box;
+      user-select: none;
+      transition: transform 0.1s ease;
+    }
+
+    /* Silk-screen gold lines */
+    .microbit-board::after {
+      content: '';
+      position: absolute;
+      top: 5px; left: 5px; right: 5px; bottom: 35px;
+      border: 1px dashed rgba(255, 255, 255, 0.1);
+      pointer-events: none;
+      border-radius: 8px;
+    }
+
+    /* Edge Connector Pins */
+    .microbit-pins {
+      display: flex;
+      justify-content: space-around;
+      width: 100%;
+      height: 30px;
+      background-color: #111;
+      border-radius: 4px;
+      border: 2px solid #555;
+      padding: 0 5px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .pin {
+      width: 22px;
+      height: 100%;
+      background: linear-gradient(to bottom, #d4af37 60%, #aa7c11 100%); /* Gold color */
+      border-bottom-left-radius: 2px;
+      border-bottom-right-radius: 2px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.55rem;
+      font-weight: bold;
+      color: #000;
+      padding-bottom: 2px;
+    }
+
+    .pin-small {
+      width: 6px;
+      height: 70%;
+      background: #d4af37;
+    }
+
+    /* 5x5 LED Grid */
+    .led-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+      gap: 6px;
+      width: 100px;
+      height: 100px;
+      margin: 10px auto;
+      background-color: rgba(0,0,0,0.4);
+      padding: 8px;
+      border-radius: 6px;
+      border: 2px solid rgba(255,255,255,0.05);
+      z-index: 2;
+    }
+
+    .led {
+      width: 100%;
+      height: 100%;
+      background-color: #2b1212; /* Off state: Dark Red */
+      border-radius: 2px;
+      transition: background-color 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .led.on {
+      background-color: #ff3333; /* On state: Bright Red */
+      box-shadow: 0 0 8px #ff3333, 0 0 15px rgba(255,51,51,0.5);
+    }
+
+    /* Buttons A & B */
+    .mb-btn {
+      width: 32px;
+      height: 32px;
+      background-color: #222;
+      border: 3px solid #666;
+      border-radius: 50%;
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-game);
+      font-size: 0.6rem;
+      color: #fff;
+      box-shadow: 0 4px 0 #111;
+      z-index: 2;
+      transition: all 0.05s ease;
+    }
+
+    .mb-btn:active {
+      transform: translateY(-50%) translateY(3px);
+      box-shadow: 0 1px 0 #111;
+    }
+
+    .mb-btn-a { left: 20px; }
+    .mb-btn-b { right: 20px; }
+
+    /* Shake Action Button */
+    .shake-btn {
+      margin-bottom: 12px;
+      padding: 0.4rem 1rem;
+      font-size: 0.55rem;
+    }
+
+    /* Pet status panel below microbit */
+    .pet-stats {
+      margin-top: 15px;
+      width: 250px;
+      background: rgba(0,0,0,0.3);
+      border: 2px solid var(--border-color);
+      padding: 10px;
+      box-sizing: border-box;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    .stat-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .stat-line:last-child {
+      margin-bottom: 0;
+    }
+
+    .stat-bar {
+      color: var(--neon-cyan);
+    }
+
+    /* Shake Animation */
+    @keyframes mb-shake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-8px, 5px) rotate(-3deg); }
+      40% { transform: translate(8px, -5px) rotate(3deg); }
+      60% { transform: translate(-8px, -5px) rotate(-2deg); }
+      80% { transform: translate(8px, 5px) rotate(2deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    .mb-shaking {
+      animation: mb-shake 0.4s ease-in-out;
+    }
+
+    /* Alert Message */
+    .pet-alert {
+      color: var(--neon-pink);
+      font-family: var(--font-game);
+      font-size: 0.45rem;
+      text-align: center;
+      height: 12px;
+      margin-top: 5px;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header>
+    <div class="container nav-container">
+      <a href="index.html" class="logo" id="headerLogo">
+        <span>micro:pet</span> friend
+      </a>
+      <nav>
+        <ul>
+          <li><a href="index.html" class="active">Workshop Details</a></li>
+          <li><a href="curriculum.html">Curriculum & Lessons</a></li>
+          <li><a href="signup.html">Signup</a></li>
+          <li><a href="internal.html" style="opacity: 0.5;">[Internal Ops]</a></li>
+        </ul>
+      </nav>
+      <div>
+        <a href="signup.html" class="btn btn-primary btn-sm">Adopt A Pet</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="hero-tag">CREATIVE CODING & PHYSICAL CRADLE FOR KIDS</span>
+        <h1 class="hero-title" id="heroTitle">Code It. Craft It.<br><span>Keep It Alive!</span></h1>
+        <p class="hero-desc">
+          Meet the <strong>micro:pet friend</strong> workshop! Kids ages 8 to 14 learn fundamental coding, hardware, and crafting logic by building their own custom hand-held Tamagotchi pet using the BBC micro:bit. They'll code its emotions, feed it via button inputs, and build its physical cardboard house!
+        </p>
+        <div class="hero-btns">
+          <a href="#about" class="btn btn-secondary">Explore Workshop</a>
+          <a href="signup.html" class="btn btn-primary">Adopt A Pet</a>
+        </div>
+      </div>
+      
+      <!-- Interactive Microbit Pet Simulator Widget -->
+      <div class="hero-widget crt">
+        <div class="widget-header">
+          <span class="pixel-text" style="color: var(--neon-cyan); font-size: 0.5rem;">micro:pet.simulator v2.0</span>
+          <span class="widget-dot"></span>
+        </div>
+        <div class="widget-screen">
+          <div class="simulator-container">
+            <button class="btn btn-secondary shake-btn" onclick="triggerShake()">👋 SHAKE PET</button>
+            <div class="microbit-board" id="mbBoard">
+              <!-- A/B buttons -->
+              <div class="mb-btn mb-btn-a" onclick="feedPet()">A</div>
+              <div class="mb-btn mb-btn-b" onclick="playPet()">B</div>
+              
+              <!-- 5x5 Grid -->
+              <div class="led-grid" id="ledGrid">
+                <!-- 25 LEDs generated via JS -->
+              </div>
+              
+              <!-- Edge pins -->
+              <div class="microbit-pins">
+                <div class="pin">0</div>
+                <div class="pin-small"></div>
+                <div class="pin">1</div>
+                <div class="pin-small"></div>
+                <div class="pin">2</div>
+                <div class="pin-small"></div>
+                <div class="pin" style="font-size: 0.45rem;">3V</div>
+                <div class="pin-small"></div>
+                <div class="pin" style="font-size: 0.4rem;">GND</div>
+              </div>
+            </div>
+            
+            <!-- Pet Stats -->
+            <div class="pet-stats">
+              <div class="stat-line">
+                <span>HUNGER (A):</span>
+                <span id="hungerDisplay" class="stat-bar">■■■■■</span>
+              </div>
+              <div class="stat-line">
+                <span>ENERGY (B):</span>
+                <span id="energyDisplay" class="stat-bar">■■■■■</span>
+              </div>
+              <div class="pet-alert" id="petAlert">PET IS HEALTHY!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Specs Bar -->
+  <section id="specs" style="padding: 2rem 0; border-top: 3px solid var(--border-color); border-bottom: 3px solid var(--border-color); background-color: rgba(14, 27, 33, 0.4);">
+    <div class="container grid-3" style="text-align: center;">
+      <div>
+        <h4 style="font-family: var(--font-game); font-size: 0.5rem; color: var(--text-muted); margin-bottom: 0.5rem;">Target Age</h4>
+        <p id="specAgeRange" style="font-family: var(--font-heading); font-size: 1.8rem; font-weight: 800; color: var(--neon-green); margin-bottom: 0;">Ages 8–14</p>
+        <span style="font-size: 0.8rem; color: var(--text-muted);">No coding background required</span>
+      </div>
+      <div>
+        <h4 style="font-family: var(--font-game); font-size: 0.5rem; color: var(--text-muted); margin-bottom: 0.5rem;">Format & Duration</h4>
+        <p style="font-family: var(--font-heading); font-size: 1.8rem; font-weight: 800; color: var(--neon-cyan); margin-bottom: 0;">4 Weeks Cohort</p>
+        <span style="font-size: 0.8rem; color: var(--text-muted);">1.5 to 2 hours / session (includes breaks)</span>
+      </div>
+      <div>
+        <h4 style="font-family: var(--font-game); font-size: 0.5rem; color: var(--text-muted); margin-bottom: 0.5rem;">Class Size Limit</h4>
+        <p style="font-family: var(--font-heading); font-size: 1.8rem; font-weight: 800; color: var(--neon-orange); margin-bottom: 0;">8–12 Students</p>
+        <span style="font-size: 0.8rem; color: var(--text-muted);">Enables high-touch, hands-on assembly guidance</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="container">
+    <div class="grid-2">
+      <div>
+        <span class="badge badge-green">Pedagogical Approach</span>
+        <h2>Meet Your micro:pet</h2>
+        <p style="font-size: 1.05rem; line-height: 1.7; color: var(--text-main); margin-bottom: 1.5rem;">
+          Traditional coding for kids can sometimes feel abstract and rigid. By focusing the entire curriculum on building a single, tangible <strong>virtual pet</strong>, we establish an emotional connection that motivates kids to learn more complex coding constructs.
+        </p>
+        <p>
+          Instead of bouncing between unrelated tasks, students build, test, and expand their pet's intelligence week-over-week. As they progress, they learn how variables, logic gates, and sensor inputs work by using them to solve immediate pet needs (like adding a food counter or a sleep mode).
+        </p>
+        <p>
+          <strong>Designed for Attention Spans:</strong> Sessions are limited to 1.5–2 hours. We incorporate quick interactive physical mini-games (like mimicking the pet's expressions) and structured crafting breaks to keep 10-year-olds engaged without screen fatigue.
+        </p>
+      </div>
+      
+      <div>
+        <span class="badge badge-cyan">Skills Acquired</span>
+        <h2>What Students Will Learn</h2>
+        
+        <div class="grid-2" style="grid-template-columns: 1fr; gap: 1.5rem; margin-top: 1.5rem;">
+          <div class="card" style="padding: 1.25rem; display: flex; gap: 1rem; align-items: flex-start;">
+            <div class="goal-icon" style="margin-bottom: 0; flex-shrink: 0;">💻</div>
+            <div>
+              <h3 style="font-size: 1rem; margin-bottom: 0.25rem;">Visual Block Coding</h3>
+              <p style="font-size: 0.85rem; margin-bottom: 0;">Writing loops, managing variables, and using event-driven logic in Microsoft MakeCode.</p>
+            </div>
+          </div>
+          
+          <div class="card" style="padding: 1.25rem; display: flex; gap: 1rem; align-items: flex-start;">
+            <div class="goal-icon" style="margin-bottom: 0; flex-shrink: 0; background-color: rgba(0, 240, 255, 0.1); border-color: rgba(0, 240, 255, 0.25); color: var(--neon-cyan);">⚙️</div>
+            <div>
+              <h3 style="font-size: 1rem; margin-bottom: 0.25rem;">Hardware Integration</h3>
+              <p style="font-size: 0.85rem; margin-bottom: 0;">Reading temperature sensors, using built-in accelerometers (shake detector), and driving LED matrices.</p>
+            </div>
+          </div>
+
+          <div class="card" style="padding: 1.25rem; display: flex; gap: 1rem; align-items: flex-start;">
+            <div class="goal-icon" style="margin-bottom: 0; flex-shrink: 0; background-color: rgba(255, 157, 0, 0.1); border-color: rgba(255, 157, 0, 0.25); color: var(--neon-orange);">✂️</div>
+            <div>
+              <h3 style="font-size: 1rem; margin-bottom: 0.25rem;">Physical Maker Crafting</h3>
+              <p style="font-size: 0.85rem; margin-bottom: 0;">Building cardboard cages, customizing googly-eye physical cases, and making wearable pet harnesses.</p>
+            </div>
+          </div>
+
+          <div class="card" style="padding: 1.25rem; display: flex; gap: 1rem; align-items: flex-start;">
+            <div class="goal-icon" style="margin-bottom: 0; flex-shrink: 0; background-color: rgba(255, 46, 147, 0.1); border-color: rgba(255, 46, 147, 0.25); color: var(--neon-pink);">🤝</div>
+            <div>
+              <h3 style="font-size: 1rem; margin-bottom: 0.25rem;">Cooperative Debugging</h3>
+              <p style="font-size: 0.85rem; margin-bottom: 0;">Helping peers solve code errors and electrical issues, transforming bug-hunting into a cooperative game.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Timeline Course Roadmap -->
+  <section id="curriculum" style="background-color: rgba(14, 27, 33, 0.4); border-top: 3px solid var(--border-color); border-bottom: 3px solid var(--border-color);">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge badge-purple">4-Week Timeline</span>
+        <h2>The Pet-Maker Journey</h2>
+        <p>A slimmed-down, high-engagement narrative where students add new variables, controls, and features to their pet each week.</p>
+      </div>
+
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-marker">1</div>
+          <div class="timeline-content">
+            <div class="timeline-header">
+              <h3>Meet Your micro:pet & Face Animations</h3>
+              <span class="timeline-duration">Week 1</span>
+            </div>
+            <p>Students plug in the micro:bit and learn how computers run loops and display outputs. We build the pet's core expressions (happy, sad, sleeping) and map A/B buttons to trigger reaction icons instantly. We conclude by drawing face design blueprints in journals.</p>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-marker">2</div>
+          <div class="timeline-content">
+            <div class="timeline-header">
+              <h3>Variables: Feeding & Energy Decay</h3>
+              <span class="timeline-duration">Week 2</span>
+            </div>
+            <p>Moving from static screens to smart pets! We introduce variables (data counters) for "Food" and "Energy". Kids code an internal timer that decays pet energy over time, forcing them to press Button A to feed the pet and replenish its health bars.</p>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-marker">3</div>
+          <div class="timeline-content">
+            <div class="timeline-header">
+              <h3>If/Else: Pet Logic & Temperature Sensing</h3>
+              <span class="timeline-duration">Week 3</span>
+            </div>
+            <p>We teach conditional logic. The pet checks its own health variables: <em>IF</em> hunger is low, it displays a sad face; <em>ELSE</em> it stays happy. We also read the micro:bit's built-in thermometer to trigger a shivering expression if the room is too cold!</p>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-marker">4</div>
+          <div class="timeline-content">
+            <div class="timeline-header">
+              <h3>Motion Sensors, Cardboard Crafting & Showcase</h3>
+              <span class="timeline-duration">Week 4</span>
+            </div>
+            <p>Final project week! We read the built-in accelerometer to let kids "shake" the pet to play a game. Then, we open the crafting box—gluing cardboard, felt, googly eyes, and straps to make a physical home. Parents are invited for the last 30 minutes to play and adopt the pets!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sourcing Toolkit -->
+  <section id="hardware" class="container">
+    <div class="section-header">
+      <span class="badge badge-cyan">Sourcing Pack</span>
+      <h2>Included Hardware & Sourcing List</h2>
+      <p>We supply the physical making and electronics kits for all registered students, sourced from bulk educational packs.</p>
+    </div>
+
+    <div class="grid-3" id="hardwareItemsGrid">
+      <div class="card hardware-card">
+        <span class="badge badge-green">Core Board</span>
+        <h3>BBC micro:bit V2 Board</h3>
+        <p class="hardware-price">$20.00</p>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">Includes built-in temperature sensor, 3D accelerometer motion sensor, light sensor, speaker, micro-USB port, and 5x5 LED array grid.</p>
+      </div>
+      <div class="card hardware-card">
+        <span class="badge badge-purple">Power</span>
+        <h3>AAA Battery Pack & Batteries</h3>
+        <p class="hardware-price">$4.00</p>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">Enables kids to unplug their micro:pet from laptops, making it portable to wear, carry around, and shake to play.</p>
+      </div>
+      <div class="card hardware-card">
+        <span class="badge badge-orange">Crafting</span>
+        <h3>Cardboard Cradle & Deco Craft Kit</h3>
+        <p class="hardware-price">$5.00</p>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">Cardboard sheet housing, googly eyes, pipe cleaners, felt patches, and a custom wearable lanyard neck strap.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Materials Tech Stack -->
+  <section id="materials" style="background-color: rgba(14, 27, 33, 0.4); border-top: 3px solid var(--border-color); border-bottom: 3px solid var(--border-color);">
+    <div class="container grid-2">
+      <div>
+        <span class="badge badge-orange">What to Bring</span>
+        <h2>Student Requirements</h2>
+        <p>No prior coding, typing, or hardware electronics experience is required! Students just need to bring:</p>
+        
+        <div style="margin-top: 2rem;">
+          <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+            <div style="font-size: 1.5rem; color: var(--neon-orange);">💻</div>
+            <div>
+              <h4 style="color: #fff; font-size: 1rem; margin-bottom: 0.25rem;">Laptop / Chromebook</h4>
+              <p style="font-size: 0.9rem; margin-bottom: 0;">Any standard Windows, Mac, or Chromebook with an active USB port (for flashing code) and Wi-Fi access.</p>
+            </div>
+          </div>
+          <div style="display: flex; gap: 1rem;">
+            <div style="font-size: 1.5rem; color: var(--neon-orange);">🌐</div>
+            <div>
+              <h4 style="color: #fff; font-size: 1rem; margin-bottom: 0.25rem;">Chrome or Edge Browser</h4>
+              <p style="font-size: 0.9rem; margin-bottom: 0;">Google Chrome, Microsoft Edge, or Safari to run the Microsoft MakeCode visual block programming interface.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div>
+        <span class="badge badge-cyan">Syllabus Software Stack</span>
+        <h2>Software & Pedagogical Stack</h2>
+        <p>The course utilizes premium open-source educational systems designed specifically for younger learners:</p>
+        
+        <ul class="hardware-list" style="margin-top: 2rem; font-size: 0.95rem;">
+          <li><strong>Microsoft MakeCode:</strong> A visual blocks editor that translates directly to microcontrollers. Features a built-in virtual previewer.</li>
+          <li><strong>MakeCode WebUSB API:</strong> A standard that lets students flash their code directly from the browser onto the plugged-in board in a single click, eliminating frustrating download-and-drag-drop loops.</li>
+          <li><strong>Maker Journaling:</strong> Every student receives a physical Maker Journal to sketch face designs, draft logic statements, and log peer feedback.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="container" style="text-align: center;">
+    <div class="card" style="padding: 4.5rem 2rem; max-width: 800px; margin: 0 auto; border-color: rgba(57, 255, 20, 0.25); box-shadow: 0 0 40px rgba(57, 255, 20, 0.05);">
+      <span class="badge badge-green">Ready to Adopt?</span>
+      <h2 style="font-size: 2.2rem; margin-bottom: 1rem;" id="ctaHeading">Reserve Your Spot in micro:pet friend</h2>
+      <p style="max-width: 600px; margin: 0 auto 2.5rem; font-size: 1.1rem;">
+        Cohort seats are strictly limited to 12 students per class to ensure high-quality debugging assistance and proper crafting supervision.
+      </p>
+      <div style="display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap;">
+        <a href="signup.html" class="btn btn-primary" style="padding: 1rem 2.5rem;">Adopt A Pet</a>
+        <a href="curriculum.html" class="btn btn-secondary" style="padding: 1rem 2rem;">Read Curriculum</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-grid">
+      <div>
+        <a href="index.html" class="footer-logo" id="footerLogo"><span>micro:pet</span> friend</a>
+        <p style="font-size: 0.85rem; margin-top: 1rem; max-width: 250px;">
+          A creative coding and hardware design workshop series for kids. Powered by micro:bit.
+        </p>
+      </div>
+      <div>
+        <h4 style="font-family: var(--font-game); font-size: 0.55rem; margin-bottom: 1rem; color: #fff;">Navigation</h4>
+        <ul class="footer-links">
+          <li><a href="index.html">Details & Specs</a></li>
+          <li><a href="curriculum.html">Curriculum Portal</a></li>
+          <li><a href="signup.html">Student Signup</a></li>
+          <li><a href="internal.html">Internal Administration</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 style="font-family: var(--font-game); font-size: 0.55rem; margin-bottom: 1rem; color: #fff;">References</h4>
+        <ul class="footer-links">
+          <li><a href="https://makecode.microbit.org/" target="_blank">Microsoft MakeCode</a></li>
+          <li><a href="https://microbit.org/" target="_blank">micro:bit Foundation</a></li>
+          <li><a href="https://studio.code.org/" target="_blank">Code.org Grade 5 Maker</a></li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="container copyright">
+      <span id="footerCopyright">© 2026 micro:pet friend. All rights reserved.</span>
+      <span style="color: var(--neon-green);">Built with Antigravity 💚</span>
+    </div>
+  </footer>
+
+  <!-- Micro:bit Simulator Javascript -->
+  <script>
+    // Create the 25 LED divs inside the grid
+    const ledGrid = document.getElementById('ledGrid');
+    const leds = [];
+    for (let i = 0; i < 25; i++) {
+      const led = document.createElement('div');
+      led.className = 'led';
+      ledGrid.appendChild(led);
+      leds.push(led);
+    }
+
+    // State Variables
+    let hunger = 5; // 5 = full, 0 = starving
+    let energy = 5; // 5 = active, 0 = exhausted
+    let isSleeping = false;
+    let actionTimer = null;
+    let decayInterval = null;
+
+    // Face Matrix Presets (5x5 grid indices: 0 to 24)
+    const Faces = {
+      HAPPY: [
+        1, 3,
+        6, 8,
+        10, 14,
+        16, 22, 24, // mouth curved
+        17, 18, 19, 20, 21, 23 // just mouth outlines
+      ], // We'll map them precisely:
+    };
+
+    // Helper to clear LED grid
+    function clearLeds() {
+      leds.forEach(led => led.classList.remove('on'));
+    }
+
+    // Helper to draw a matrix from 25 character string where 'x' is ON and '.' is OFF
+    function drawPattern(pattern) {
+      clearLeds();
+      for (let i = 0; i < 25; i++) {
+        if (pattern[i] === 'x') {
+          leds[i].classList.add('on');
+        }
+      }
+    }
+
+    // Patterns
+    const patHappy = 
+      ".x.x." +
+      ".x.x." +
+      "....." +
+      "x...x" +
+      ".xxx.";
+
+    const patSad = 
+      ".x.x." +
+      ".x.x." +
+      "....." +
+      ".xxx." +
+      "x...x";
+
+    const patEat = 
+      "....." +
+      ".x.x." +
+      "..x.." +
+      ".xxx." +
+      ".....";
+
+    const patDead =
+      "x.x.x" +
+      ".x.x." +
+      "x.x.x" +
+      ".x.x." +
+      "x.x.x";
+
+    const patHeart = 
+      ".x.x." +
+      "xxxxx" +
+      "xxxxx" +
+      ".xxx." +
+      "..x..";
+
+    const patSleep = 
+      "xxxxx" +
+      "....x" +
+      "..x.." +
+      "x...." +
+      "xxxxx";
+
+    const patSmileOpen =
+      ".x.x." +
+      "....." +
+      "x...x" +
+      "x.x.x" +
+      ".xxx.";
+
+    // Render pet face based on state
+    function updatePetFace() {
+      if (isSleeping) {
+        drawPattern(patSleep);
+        return;
+      }
+      if (hunger === 0 && energy === 0) {
+        drawPattern(patDead);
+        document.getElementById('petAlert').textContent = "⚠️ PET FAINTED! RESTART!";
+        return;
+      }
+      if (hunger <= 1 || energy <= 1) {
+        drawPattern(patSad);
+        document.getElementById('petAlert').textContent = "⚠️ PET IS SAD & TIRED!";
+        return;
+      }
+      drawPattern(patHappy);
+      document.getElementById('petAlert').textContent = "PET IS HAPPY & HEALTHY!";
+    }
+
+    // Stats updates
+    function updateStatsDisplay() {
+      const hungerDisplay = document.getElementById('hungerDisplay');
+      const energyDisplay = document.getElementById('energyDisplay');
+      
+      let hungerBars = '';
+      for (let i = 0; i < 5; i++) {
+        hungerBars += i < hunger ? '■' : '□';
+      }
+      hungerDisplay.textContent = hungerBars;
+
+      let energyBars = '';
+      for (let i = 0; i < 5; i++) {
+        energyBars += i < energy ? '■' : '□';
+      }
+      energyDisplay.textContent = energyBars;
+
+      // Color coding status
+      if (hunger <= 1 || energy <= 1) {
+        hungerDisplay.style.color = 'var(--neon-pink)';
+        energyDisplay.style.color = 'var(--neon-pink)';
+      } else {
+        hungerDisplay.style.color = 'var(--neon-green)';
+        energyDisplay.style.color = 'var(--neon-green)';
+      }
+    }
+
+    // Action functions
+    function feedPet() {
+      if (isSleeping) return;
+      if (hunger === 0 && energy === 0) {
+        // Revive
+        hunger = 3;
+        energy = 3;
+        updateStatsDisplay();
+        updatePetFace();
+        return;
+      }
+      
+      hunger = Math.min(5, hunger + 1);
+      updateStatsDisplay();
+      
+      // Eat animation
+      isSleeping = false;
+      drawPattern(patEat);
+      document.getElementById('petAlert').textContent = "YUM! FEEDING...";
+      
+      clearTimeout(actionTimer);
+      actionTimer = setTimeout(() => {
+        updatePetFace();
+      }, 800);
+    }
+
+    function playPet() {
+      if (isSleeping) return;
+      if (hunger === 0 && energy === 0) return;
+      
+      energy = Math.min(5, energy + 1);
+      updateStatsDisplay();
+      
+      // Heart / Happy animation
+      drawPattern(patHeart);
+      document.getElementById('petAlert').textContent = "YAY! PLAYING...";
+      
+      clearTimeout(actionTimer);
+      actionTimer = setTimeout(() => {
+        updatePetFace();
+      }, 800);
+    }
+
+    function triggerShake() {
+      if (hunger === 0 && energy === 0) return;
+      
+      const board = document.getElementById('mbBoard');
+      board.classList.add('mb-shaking');
+      
+      isSleeping = !isSleeping;
+      document.getElementById('petAlert').textContent = isSleeping ? "SHHH! SLEEP TIME..." : "WAKING UP!";
+      updatePetFace();
+      
+      setTimeout(() => {
+        board.classList.remove('mb-shaking');
+      }, 400);
+    }
+
+    // Decay logic
+    function startDecay() {
+      decayInterval = setInterval(() => {
+        if (isSleeping) {
+          // Sleeping recovers energy slowly, decays hunger slowly
+          hunger = Math.max(0, hunger - 0.5);
+          energy = Math.min(5, energy + 0.5);
+        } else {
+          hunger = Math.max(0, hunger - 1);
+          energy = Math.max(0, energy - 1);
+        }
+        updateStatsDisplay();
+        updatePetFace();
+      }, 10000); // Decays every 10 seconds in simulator
+    }
+
+    // Sync settings on load
+    window.addEventListener('DOMContentLoaded', () => {
+      const settings = JSON.parse(localStorage.getItem('microbit_pet_settings'));
+      if (settings) {
+        const title = settings.title || "micro:pet friend";
+        document.getElementById('headerLogo').innerHTML = `<span>${title.split(' ')[0]}</span> ${title.split(' ').slice(1).join(' ')}`;
+        document.getElementById('footerLogo').innerHTML = `<span>${title.split(' ')[0]}</span> ${title.split(' ').slice(1).join(' ')}`;
+        document.getElementById('ctaHeading').textContent = `Reserve Your Spot in ${title}`;
+        document.getElementById('footerCopyright').textContent = `© 2026 ${title}. All rights reserved.`;
+
+        const ageMin = settings.ageMin || 8;
+        const ageMax = settings.ageMax || 14;
+        document.getElementById('specAgeRange').textContent = `Ages ${ageMin}–${ageMax}`;
+      }
+
+      // Synchronize kit materials if saved
+      const savedParts = localStorage.getItem('microbit_pet_kit_parts');
+      if (savedParts) {
+        const parts = JSON.parse(savedParts);
+        const grid = document.getElementById('hardwareItemsGrid');
+        const visibleParts = parts.filter(p => p.show);
+        if (visibleParts.length > 0) {
+          grid.innerHTML = '';
+          const colors = ['badge-green', 'badge-purple', 'badge-orange'];
+          
+          visibleParts.forEach((part, idx) => {
+            const colorClass = colors[idx % 3];
+            const card = document.createElement('div');
+            card.className = 'card hardware-card';
+            card.innerHTML = `
+              <span class="badge ${colorClass}">Kit item</span>
+              <h3>${part.name}</h3>
+              <p class="hardware-price">$${part.cost.toFixed(2)}</p>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">Sourced and supplied within the standard class kit packaging.</p>
+            `;
+            grid.appendChild(card);
+          });
+        }
+      }
+
+      // Start the pet
+      updateStatsDisplay();
+      updatePetFace();
+      startDecay();
+    });
+  </script>
+</body>
+</html>

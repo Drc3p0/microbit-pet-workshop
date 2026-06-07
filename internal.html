@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operations Manager - micro:pet friend</title>
+  <meta name="description" content="Internal operations planning, budgeting dashboard, and marketing scheduling tool for the micro:pet friend workshop series.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .ops-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 2.5rem;
+      margin-top: 2rem;
+    }
+    @media (max-width: 992px) {
+      .ops-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .panel-section-title {
+      font-family: var(--font-game);
+      font-size: 0.55rem;
+      color: var(--neon-cyan);
+      margin-bottom: 1.25rem;
+      border-bottom: 2px dashed rgba(255,255,255,0.06);
+      padding-bottom: 0.5rem;
+    }
+    .input-row-flex {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .input-row-flex .form-group {
+      flex: 1;
+      margin-bottom: 0;
+    }
+    .assistants-list-item, .parts-list-item {
+      display: grid;
+      grid-template-columns: 2fr 1.5fr 2fr auto;
+      gap: 0.75rem;
+      align-items: center;
+      background-color: rgba(255,255,255,0.01);
+      border: 1px solid var(--border-color);
+      padding: 0.5rem 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+    .parts-list-item {
+      grid-template-columns: 2.5fr 1.5fr 1fr auto;
+    }
+    .delete-row-btn {
+      background: transparent;
+      color: var(--neon-pink);
+      border: none;
+      cursor: pointer;
+      font-family: var(--font-game);
+      font-size: 0.8rem;
+      padding: 0 0.5rem;
+    }
+    .delete-row-btn:hover {
+      color: #fff;
+    }
+    .add-row-btn {
+      font-family: var(--font-game);
+      font-size: 0.45rem;
+      padding: 0.4rem 0.75rem;
+      border: 2px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      background: transparent;
+      cursor: pointer;
+      margin-top: 0.5rem;
+    }
+    .add-row-btn:hover {
+      background-color: rgba(0, 240, 255, 0.1);
+    }
+    .social-post-card {
+      background: rgba(255, 255, 255, 0.01);
+      border: 2px solid var(--border-color);
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .social-post-header {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dashed rgba(255,255,255,0.06);
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .copy-btn {
+      background: transparent;
+      border: 2px solid var(--neon-green);
+      color: var(--neon-green);
+      font-family: var(--font-game);
+      font-size: 0.45rem;
+      padding: 0.35rem 0.6rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover {
+      background-color: rgba(57, 255, 20, 0.1);
+      color: #fff;
+    }
+    .toast-msg {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background-color: var(--bg-card);
+      border: 3px solid var(--neon-cyan);
+      padding: 1rem 1.5rem;
+      font-family: var(--font-game);
+      font-size: 0.55rem;
+      color: #fff;
+      box-shadow: 6px 6px 0px rgba(0, 240, 255, 0.2);
+      z-index: 1000;
+      display: none;
+    }
+    .toast-msg.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header>
+    <div class="container nav-container">
+      <a href="index.html" class="logo" id="headerLogo">
+        <span>micro:pet</span> friend
+      </a>
+      <nav>
+        <ul>
+          <li><a href="index.html">Workshop Details</a></li>
+          <li><a href="curriculum.html">Curriculum & Lessons</a></li>
+          <li><a href="signup.html">Signup</a></li>
+          <li><a href="internal.html" class="active" style="opacity: 0.5;">[Internal Ops]</a></li>
+        </ul>
+      </nav>
+      <div>
+        <a href="signup.html" class="btn btn-primary btn-sm">Adopt A Pet</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Operations Workspace -->
+  <section class="container">
+    <span class="badge badge-purple">Private Administrative Portal</span>
+    <h2>🛠️ Workshop Operations Manager</h2>
+    <p>Model financial feasibility, calculate dynamic kit component costs, and generate social media promotional calendars with ICS schedule downloads.</p>
+    
+    <!-- Real-time Metrics Panel -->
+    <div class="metric-grid" style="margin-top: 2rem;">
+      <div class="metric-card">
+        <div class="metric-title">Lead Instructor Pay</div>
+        <div class="metric-value green" id="mLeadFee">$0</div>
+        <div class="metric-sub">Prep & Session Total</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Operations Overhead</div>
+        <div class="metric-value cyan" id="mOverhead">$0</div>
+        <div class="metric-sub">Rent, Travel & TAs</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Break-Even Cohort</div>
+        <div class="metric-value orange" id="mBreakEven">0 Students</div>
+        <div class="metric-sub">Kits + Overhead coverage</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title" id="mLocalLabel">Net Surplus (SGD)</div>
+        <div class="metric-value purple" id="mLocalNet">$0</div>
+        <div class="metric-sub">At maximum attendance cap</div>
+      </div>
+    </div>
+
+    <div class="ops-grid">
+      <!-- Left Column: Inputs & Variables Controller -->
+      <div>
+        <div class="card" style="margin-bottom: 2rem;">
+          <div class="panel-section-title">🌍 Location & Variables Controller</div>
+          
+          <div class="input-row-flex">
+            <div class="form-group">
+              <label for="opLocation">Location Preset</label>
+              <select id="opLocation" class="form-control select-control" onchange="onLocationPresetChange()">
+                <option value="singapore">Singapore (Premium Market)</option>
+                <option value="chiangmai">Chiang Mai (Subsidized Studio)</option>
+                <option value="us-eu">Seattle Studio (Western Hub)</option>
+                <option value="custom">-- Custom Variables --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="opStartDate">Workshop Start Date</label>
+              <input type="date" id="opStartDate" class="form-control" onchange="updateCalculations()">
+            </div>
+          </div>
+
+          <div class="input-row-flex">
+            <div class="form-group">
+              <label for="opTitle">Workshop Title</label>
+              <input type="text" id="opTitle" class="form-control" value="micro:pet friend" oninput="updateCalculations()">
+            </div>
+          </div>
+
+          <div class="input-row-flex">
+            <div class="form-group">
+              <label for="opAgeMin">Min Age Limit</label>
+              <input type="number" id="opAgeMin" class="form-control" value="8" oninput="updateCalculations()">
+            </div>
+            <div class="form-group">
+              <label for="opAgeMax">Max Age Limit</label>
+              <input type="number" id="opAgeMax" class="form-control" value="14" oninput="updateCalculations()">
+            </div>
+          </div>
+
+          <div class="input-row-flex">
+            <div class="form-group">
+              <label for="opTicketPrice">Tuition Fee ($ USD)</label>
+              <input type="number" id="opTicketPrice" class="form-control" value="220" oninput="updateCalculations()">
+            </div>
+            <div class="form-group">
+              <label for="opMinCohort">Min Class Size</label>
+              <input type="number" id="opMinCohort" class="form-control" value="6" oninput="updateCalculations()">
+            </div>
+            <div class="form-group">
+              <label for="opMaxCohort">Max Class Size</label>
+              <input type="number" id="opMaxCohort" class="form-control" value="12" oninput="updateCalculations()">
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 2rem;">
+          <div class="panel-section-title">👨‍🏫 Lead Instructor Remuneration</div>
+          
+          <div class="form-group" style="display: flex; gap: 1.5rem; align-items: center; margin-bottom: 1.25rem;">
+            <div class="checkbox-group">
+              <input type="radio" name="leadPayType" id="opLeadPayHourlyToggle" checked onchange="toggleLeadPayFields()">
+              <label for="opLeadPayHourlyToggle" style="margin-bottom: 0;">Hourly Rate + Prep</label>
+            </div>
+            <div class="checkbox-group">
+              <input type="radio" name="leadPayType" id="opLeadPayFlatToggle" onchange="toggleLeadPayFields()">
+              <label for="opLeadPayFlatToggle" style="margin-bottom: 0;">Flat Cohort Fee</label>
+            </div>
+          </div>
+
+          <div id="leadHourlyGroup">
+            <div class="input-row-flex">
+              <div class="form-group">
+                <label for="opLeadPrepRate">Prep Hourly Rate ($)</label>
+                <input type="number" id="opLeadPrepRate" class="form-control" value="50" oninput="updateCalculations()">
+              </div>
+              <div class="form-group">
+                <label for="opLeadPrepHours">Prep Hours Allocated</label>
+                <input type="number" id="opLeadPrepHours" class="form-control" value="10" oninput="updateCalculations()">
+              </div>
+            </div>
+            <div class="input-row-flex">
+              <div class="form-group">
+                <label for="opLeadSessionRate">Session Teaching Rate ($/hr)</label>
+                <input type="number" id="opLeadSessionRate" class="form-control" value="60" oninput="updateCalculations()">
+              </div>
+              <div class="form-group">
+                <label for="opLeadSessionHours">Hours per Session (including set-up)</label>
+                <input type="number" id="opLeadSessionHours" class="form-control" value="2.5" oninput="updateCalculations()">
+              </div>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem; margin-bottom: 0;">* Math automatically calculates 4 weeks of sessions (4 sessions total).</p>
+          </div>
+
+          <div id="leadFlatGroup" style="display: none;">
+            <div class="form-group">
+              <label for="opLeadFlatFee">Flat Contract Fee ($ USD)</label>
+              <input type="number" id="opLeadFlatFee" class="form-control" value="1200" oninput="updateCalculations()">
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 2rem;">
+          <div class="panel-section-title">🙋‍♀️ Assistant Instructors & Lab TAs</div>
+          <div id="assistantsList">
+            <!-- Rendered dynamically -->
+          </div>
+          <button type="button" class="add-row-btn" onclick="addAssistantRow()">➕ Add Assistant Staff</button>
+        </div>
+
+        <div class="card" style="margin-bottom: 2rem;">
+          <div class="panel-section-title">🏠 Venue & Operations Costs</div>
+          <div class="input-row-flex">
+            <div class="form-group">
+              <label for="opVenueRent">Venue Rental Fee ($)</label>
+              <input type="number" id="opVenueRent" class="form-control" value="350" oninput="updateCalculations()">
+            </div>
+            <div class="form-group">
+              <label for="opTravel">Travel & Lodging ($)</label>
+              <input type="number" id="opTravel" class="form-control" value="100" oninput="updateCalculations()">
+            </div>
+            <div class="form-group">
+              <label for="opGeneralOverhead">General Overhead / Promo ($)</label>
+              <input type="number" id="opGeneralOverhead" class="form-control" value="80" oninput="updateCalculations()">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="panel-section-title">⚙️ Sourcing List & Kit Cost Builder</div>
+          <p style="font-size: 0.85rem; margin-bottom: 1rem;">Customize elements included in the student core kit. Checked elements calculate into the class tuition and get listed on the landing page hardware spec grid.</p>
+          
+          <div id="partsList">
+            <!-- Rendered dynamically -->
+          </div>
+          <button type="button" class="add-row-btn" onclick="addPartRow()">➕ Add Sourcing Component</button>
+          
+          <div style="margin-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; border-top: 2px dashed rgba(255,255,255,0.06); padding-top: 1rem;">
+            <span style="font-family: var(--font-game); font-size: 0.55rem; color: var(--text-muted);">Calculated Kit Cost:</span>
+            <span id="calculatedKitCostDisplay" style="font-family: var(--font-game); font-size: 0.75rem; color: var(--pixel-yellow);">$29.00</span>
+            <input type="hidden" id="opKitCost" value="29.00">
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Projections Graph & Marketing Scheduler -->
+      <div>
+        <div class="card" style="margin-bottom: 2rem;">
+          <div class="panel-section-title">📊 Break-Even Financial Curve</div>
+          <div class="chart-container">
+            <div class="chart-wrapper">
+              <svg id="breakEvenChart" viewBox="0 0 500 250" class="chart-svg">
+                <!-- Grid Lines -->
+                <line x1="40" y1="20" x2="40" y2="210" stroke="rgba(255,255,255,0.1)" stroke-width="2"></line>
+                <line x1="40" y1="210" x2="480" y2="210" stroke="rgba(255,255,255,0.1)" stroke-width="2"></line>
+                
+                <!-- Y-Axis Labels -->
+                <text x="35" y="25" fill="rgba(255,255,255,0.3)" font-family="Space Mono" font-size="8" text-anchor="end">$Max</text>
+                <text x="35" y="215" fill="rgba(255,255,255,0.3)" font-family="Space Mono" font-size="8" text-anchor="end">$0</text>
+                
+                <!-- Curves -->
+                <path id="pathCost" class="svg-line-cost" d=""></path>
+                <path id="pathRev" class="svg-line-rev" d=""></path>
+              </svg>
+            </div>
+            
+            <div class="chart-legend">
+              <div class="legend-item">
+                <span class="legend-color" style="background-color: var(--neon-cyan);"></span>
+                <span>Total Costs (Fixed + Kits)</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-color" style="background-color: var(--neon-green);"></span>
+                <span>Gross Tuition Revenue</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 2rem;">
+          <div class="panel-section-title">🎯 Enrollment Feasibility Matrix</div>
+          <div class="table-container" style="max-height: 380px; overflow-y: auto;">
+            <table class="table-custom">
+              <thead>
+                <tr>
+                  <th>Class Size</th>
+                  <th>Revenue</th>
+                  <th>Kit Cost</th>
+                  <th>Lead Pay</th>
+                  <th>TA + Ops</th>
+                  <th>Net (USD)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="scenarioMatrixBody">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 2rem;">
+          <div class="panel-section-title">🗓️ Marketing Timeline & ICS Exporter</div>
+          <p style="font-size: 0.85rem; margin-bottom: 1rem;">Select a start date above to automatically align promotional milestones. Export the schedule to synch directly with Google, Apple, or Outlook calendars.</p>
+          
+          <button class="btn btn-accent" style="width: 100%; margin-bottom: 1.5rem;" onclick="downloadCalendarICS()">📅 DOWNLOAD SCHEDULE (.ICS)</button>
+          
+          <div id="promoCalendarBlock">
+            <!-- Milestones rendered here -->
+          </div>
+        </div>
+        
+        <div style="display: flex; gap: 1.25rem;">
+          <button class="btn btn-primary" style="flex: 1;" onclick="saveToLocalStorage()">💾 Save Current Session</button>
+          <button class="btn btn-secondary" style="flex: 0.5;" onclick="resetDefaults()">⚠️ Reset</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toast message copy alert -->
+  <div id="toastMessage" class="toast-msg">
+    📋 Copied to Clipboard!
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-grid">
+      <div>
+        <a href="index.html" class="footer-logo" id="footerLogo"><span>micro:pet</span> friend</a>
+        <p style="font-size: 0.85rem; margin-top: 1rem; max-width: 250px;">
+          A creative coding and hardware design workshop series for kids. Powered by micro:bit.
+        </p>
+      </div>
+      <div>
+        <h4 style="font-family: var(--font-game); font-size: 0.55rem; margin-bottom: 1rem; color: #fff;">Navigation</h4>
+        <ul class="footer-links">
+          <li><a href="index.html">Details & Specs</a></li>
+          <li><a href="curriculum.html">Curriculum Portal</a></li>
+          <li><a href="signup.html">Student Signup</a></li>
+          <li><a href="internal.html">Internal Administration</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 style="font-family: var(--font-game); font-size: 0.55rem; margin-bottom: 1rem; color: #fff;">References</h4>
+        <ul class="footer-links">
+          <li><a href="https://makecode.microbit.org/" target="_blank">Microsoft MakeCode</a></li>
+          <li><a href="https://microbit.org/" target="_blank">micro:bit Foundation</a></li>
+          <li><a href="https://studio.code.org/" target="_blank">Code.org Grade 5 Maker</a></li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="container copyright">
+      <span id="footerCopyright">© 2026 micro:pet friend. All rights reserved.</span>
+      <span style="color: var(--neon-green);">Built with Antigravity 💚</span>
+    </div>
+  </footer>
+
+  <script>
+    // PRESET DATA CONSTANTS (SINGAPORE, CHIANG MAI, US/EUROPE)
+    const presets = {
+      singapore: {
+        price: 220,
+        rent: 350,
+        travel: 100,
+        prepRate: 50,
+        prepHours: 10,
+        sessionRate: 60,
+        sessionHours: 2.5,
+        general: 80,
+        currency: 'SGD',
+        display: 'SGD',
+        multiplier: 1.34,
+        label: 'Singapore Dollar',
+        assistants: [
+          { name: 'Lead TA (Grad Student)', type: 'hourly', pay: 25, hours: 12 },
+          { name: 'Room Coordinator', type: 'flat', pay: 100, hours: 0 }
+        ],
+        parts: [
+          { name: 'BBC micro:bit V2 Board', cost: 20.00, show: true },
+          { name: 'AAA Battery Pack & Batteries', cost: 4.00, show: true },
+          { name: 'Cardboard, Wrist Strap & Craft Pack', cost: 5.00, show: true }
+        ]
+      },
+      chiangmai: {
+        price: 60,
+        rent: 100,
+        travel: 30,
+        prepRate: 30,
+        prepHours: 6,
+        sessionRate: 35,
+        sessionHours: 2.5,
+        general: 20,
+        currency: 'THB',
+        display: 'THB',
+        multiplier: 34.0,
+        label: 'Thai Baht',
+        assistants: [
+          { name: 'Local TA / Translator', type: 'hourly', pay: 10, hours: 12 }
+        ],
+        parts: [
+          { name: 'BBC micro:bit V2 Board', cost: 20.00, show: true },
+          { name: 'AAA Battery Pack & Batteries', cost: 4.00, show: true },
+          { name: 'Cardboard, Wrist Strap & Craft Pack', cost: 5.00, show: true }
+        ]
+      },
+      'us-eu': {
+        price: 320,
+        rent: 450,
+        travel: 150,
+        prepRate: 60,
+        prepHours: 12,
+        sessionRate: 80,
+        sessionHours: 2.5,
+        general: 100,
+        currency: 'USD',
+        display: 'USD',
+        multiplier: 1.0,
+        label: 'US Dollar',
+        assistants: [
+          { name: 'Lead TA (Grad Assistant)', type: 'hourly', pay: 30, hours: 12 },
+          { name: 'Lab Coordinator', type: 'flat', pay: 150, hours: 0 }
+        ],
+        parts: [
+          { name: 'BBC micro:bit V2 Board', cost: 20.00, show: true },
+          { name: 'AAA Battery Pack & Batteries', cost: 4.00, show: true },
+          { name: 'Cardboard, Wrist Strap & Craft Pack', cost: 5.00, show: true }
+        ]
+      }
+    };
+
+    // ACTIVE STATE variables
+    let activeAssistants = [];
+    let activeParts = [];
+
+    window.onload = function() {
+      // Set Default Start Date as 30 days from now
+      const defaultDate = new Date();
+      defaultDate.setDate(defaultDate.getDate() + 30);
+      document.getElementById('opStartDate').value = defaultDate.toISOString().split('T')[0];
+
+      if (localStorage.getItem('microbit_pet_settings')) {
+        loadFromLocalStorage();
+      } else {
+        onLocationPresetChange();
+      }
+    };
+
+    function toggleLeadPayFields() {
+      const isFlat = document.getElementById('opLeadPayFlatToggle').checked;
+      document.getElementById('leadHourlyGroup').style.display = isFlat ? 'none' : 'block';
+      document.getElementById('leadFlatGroup').style.display = isFlat ? 'block' : 'none';
+      updateCalculations();
+    }
+
+    function onLocationPresetChange() {
+      const selected = document.getElementById('opLocation').value;
+      if (selected === 'custom') return;
+      
+      const preset = presets[selected];
+      
+      document.getElementById('opTitle').value = "micro:pet friend";
+      document.getElementById('opAgeMin').value = 8;
+      document.getElementById('opAgeMax').value = 14;
+      document.getElementById('opTicketPrice').value = preset.price;
+      document.getElementById('opVenueRent').value = preset.rent;
+      document.getElementById('opTravel').value = preset.travel;
+      document.getElementById('opGeneralOverhead').value = preset.general;
+      
+      document.getElementById('opLeadPayFlatToggle').checked = false;
+      document.getElementById('opLeadPrepRate').value = preset.prepRate;
+      document.getElementById('opLeadPrepHours').value = preset.prepHours;
+      document.getElementById('opLeadSessionRate').value = preset.sessionRate;
+      document.getElementById('opLeadSessionHours').value = preset.sessionHours;
+      
+      activeAssistants = JSON.parse(JSON.stringify(preset.assistants));
+      activeParts = JSON.parse(JSON.stringify(preset.parts));
+
+      toggleLeadPayFields();
+      renderAssistants();
+      renderParts();
+      updateCalculations();
+    }
+
+    // Assistants row management
+    function renderAssistants() {
+      const container = document.getElementById('assistantsList');
+      container.innerHTML = '';
+      
+      activeAssistants.forEach((ast, idx) => {
+        const row = document.createElement('div');
+        row.className = 'assistants-list-item';
+        row.innerHTML = `
+          <input type="text" class="form-control" style="padding: 0.4rem 0.6rem; font-size: 0.8rem;" value="${ast.name}" placeholder="Assistant Name" oninput="activeAssistants[${idx}].name = this.value; updateCalculations();">
+          <select class="form-control select-control" style="padding: 0.4rem 0.6rem; font-size: 0.8rem; background-position: right 5px center;" onchange="activeAssistants[${idx}].type = this.value; toggleAssistantTypeField(${idx}, this.value); updateCalculations();">
+            <option value="hourly" ${ast.type === 'hourly' ? 'selected' : ''}>Hourly</option>
+            <option value="flat" ${ast.type === 'flat' ? 'selected' : ''}>Flat Fee</option>
+          </select>
+          <div style="display: flex; align-items: center; gap: 0.25rem;">
+            <span style="font-size: 0.8rem;">$</span>
+            <input type="number" class="form-control" style="padding: 0.4rem 0.6rem; font-size: 0.8rem;" value="${ast.pay}" placeholder="Pay Rate" oninput="activeAssistants[${idx}].pay = parseFloat(this.value) || 0; updateCalculations();">
+            <span id="astHoursLabel-${idx}" style="font-size: 0.75rem; display: ${ast.type === 'hourly' ? 'inline' : 'none'};">x</span>
+            <input type="number" id="astHoursInput-${idx}" class="form-control" style="padding: 0.4rem 0.6rem; font-size: 0.8rem; width: 45px; display: ${ast.type === 'hourly' ? 'inline-block' : 'none'};" value="${ast.hours || 0}" placeholder="Hrs" oninput="activeAssistants[${idx}].hours = parseFloat(this.value) || 0; updateCalculations();">
+          </div>
+          <button type="button" class="delete-row-btn" onclick="deleteAssistantRow(${idx})">×</button>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function toggleAssistantTypeField(idx, type) {
+      const hoursLabel = document.getElementById(`astHoursLabel-${idx}`);
+      const hoursInput = document.getElementById(`astHoursInput-${idx}`);
+      if (type === 'hourly') {
+        hoursLabel.style.display = 'inline';
+        hoursInput.style.display = 'inline-block';
+        activeAssistants[idx].hours = activeAssistants[idx].hours || 12;
+        hoursInput.value = activeAssistants[idx].hours;
+      } else {
+        hoursLabel.style.display = 'none';
+        hoursInput.style.display = 'none';
+        activeAssistants[idx].hours = 0;
+      }
+    }
+
+    function addAssistantRow() {
+      activeAssistants.push({ name: 'Assistant TA', type: 'hourly', pay: 20, hours: 12 });
+      renderAssistants();
+      updateCalculations();
+    }
+
+    function deleteAssistantRow(idx) {
+      activeAssistants.splice(idx, 1);
+      renderAssistants();
+      updateCalculations();
+    }
+
+    // Parts row management
+    function renderParts() {
+      const container = document.getElementById('partsList');
+      container.innerHTML = '';
+      
+      activeParts.forEach((part, idx) => {
+        const row = document.createElement('div');
+        row.className = 'parts-list-item';
+        row.innerHTML = `
+          <input type="text" class="form-control" style="padding: 0.4rem 0.6rem; font-size: 0.8rem;" value="${part.name}" placeholder="Component Name" oninput="activeParts[${idx}].name = this.value; savePartsState();">
+          <div style="display: flex; align-items: center; gap: 0.25rem;">
+            <span style="font-size: 0.8rem;">$</span>
+            <input type="number" step="0.5" class="form-control" style="padding: 0.4rem 0.6rem; font-size: 0.8rem;" value="${part.cost}" placeholder="Cost" oninput="activeParts[${idx}].cost = parseFloat(this.value) || 0; calculateKitTotal(); updateCalculations();">
+          </div>
+          <div style="text-align: center;">
+            <input type="checkbox" ${part.show ? 'checked' : ''} onchange="activeParts[${idx}].show = this.checked; savePartsState();">
+          </div>
+          <button type="button" class="delete-row-btn" onclick="deletePartRow(${idx})">×</button>
+        `;
+        container.appendChild(row);
+      });
+      calculateKitTotal();
+    }
+
+    function calculateKitTotal() {
+      let sum = 0;
+      activeParts.forEach(part => {
+        sum += part.cost;
+      });
+      document.getElementById('calculatedKitCostDisplay').textContent = `$${sum.toFixed(2)}`;
+      document.getElementById('opKitCost').value = sum.toFixed(2);
+      savePartsState();
+    }
+
+    function savePartsState() {
+      localStorage.setItem('microbit_pet_kit_parts', JSON.stringify(activeParts));
+    }
+
+    function addPartRow() {
+      activeParts.push({ name: 'Craft Accs', cost: 2.00, show: true });
+      renderParts();
+      updateCalculations();
+    }
+
+    function deletePartRow(idx) {
+      activeParts.splice(idx, 1);
+      renderParts();
+      updateCalculations();
+    }
+
+    // MAIN MATHEMATICAL PROJECTIONS
+    function updateCalculations() {
+      const price = parseFloat(document.getElementById('opTicketPrice').value) || 0;
+      const minCohort = parseInt(document.getElementById('opMinCohort').value) || 1;
+      const maxCohort = parseInt(document.getElementById('opMaxCohort').value) || 1;
+      const kitCost = parseFloat(document.getElementById('opKitCost').value) || 0;
+      
+      const venueRent = parseFloat(document.getElementById('opVenueRent').value) || 0;
+      const travel = parseFloat(document.getElementById('opTravel').value) || 0;
+      const general = parseFloat(document.getElementById('opGeneralOverhead').value) || 0;
+      
+      // Calculate Lead Teacher fee
+      const isLeadFlat = document.getElementById('opLeadPayFlatToggle').checked;
+      let leadFee = 0;
+      if (isLeadFlat) {
+        leadFee = parseFloat(document.getElementById('opLeadFlatFee').value) || 0;
+      } else {
+        const prepRate = parseFloat(document.getElementById('opLeadPrepRate').value) || 0;
+        const prepHours = parseFloat(document.getElementById('opLeadPrepHours').value) || 0;
+        const sessionRate = parseFloat(document.getElementById('opLeadSessionRate').value) || 0;
+        const sessionHours = parseFloat(document.getElementById('opLeadSessionHours').value) || 0;
+        const sessions = 4; // 4 weeks total
+        
+        leadFee = (prepHours * prepRate) + (sessions * sessionHours * sessionRate);
+      }
+      
+      // Calculate Assistants overhead
+      let assistantsCost = 0;
+      activeAssistants.forEach(ast => {
+        if (ast.type === 'hourly') {
+          assistantsCost += ast.pay * (ast.hours || 0);
+        } else {
+          assistantsCost += ast.pay;
+        }
+      });
+
+      // Fixed operational overhead (Lead Teacher + Assistants + Venue + Travel + General)
+      const operationsOverhead = venueRent + travel + general + assistantsCost;
+      const totalFixedExpenses = operationsOverhead + leadFee;
+
+      // Break-even size
+      const marginPerStudent = price - kitCost;
+      let breakEvenCount = 0;
+      if (totalFixedExpenses > 0 && marginPerStudent > 0) {
+        breakEvenCount = Math.ceil(totalFixedExpenses / marginPerStudent);
+      }
+
+      // Max Surplus
+      const maxGross = price * maxCohort;
+      const maxKitsCost = kitCost * maxCohort;
+      const maxSurplus = maxGross - maxKitsCost - totalFixedExpenses;
+
+      // Update metrics
+      document.getElementById('mLeadFee').textContent = `$${leadFee.toFixed(0)}`;
+      document.getElementById('mOverhead').textContent = `$${operationsOverhead.toFixed(0)}`;
+      document.getElementById('mBreakEven').textContent = `${breakEvenCount} Students`;
+      
+      const location = document.getElementById('opLocation').value;
+      const preset = presets[location] || presets['singapore'];
+      
+      const localSurplus = Math.round(maxSurplus * preset.multiplier);
+      let localString = '';
+      if (preset.display === 'THB') {
+        localString = `฿${localSurplus.toLocaleString()}`;
+      } else if (preset.display === 'SGD') {
+        localString = `S$${localSurplus.toLocaleString()}`;
+      } else {
+        localString = `$${localSurplus.toLocaleString()}`;
+      }
+      document.getElementById('mLocalNet').textContent = localString;
+      document.getElementById('mLocalLabel').textContent = `Net Surplus (${preset.display})`;
+
+      // Render chart
+      drawChart(totalFixedExpenses, kitCost, price, maxCohort);
+
+      // Render table matrix
+      renderMatrix(price, kitCost, totalFixedExpenses, leadFee, operationsOverhead, minCohort, maxCohort);
+
+      // Render social calendar
+      renderPromoCalendar();
+    }
+
+    function drawChart(overhead, kitCost, price, maxStudents) {
+      const svg = document.getElementById('breakEvenChart');
+      const w = 500;
+      const h = 250;
+      const padX = 40;
+      const padY = 40;
+      
+      // Clear dynamic grid
+      const dynamics = svg.querySelectorAll('.dynamic-chart-item');
+      dynamics.forEach(el => el.remove());
+      
+      const maxCost = overhead + kitCost * maxStudents;
+      const maxRev = price * maxStudents;
+      const maxVal = Math.max(maxCost, maxRev, 100) * 1.1;
+
+      const getX = (students) => padX + (students / maxStudents) * (w - padX - 20);
+      const getY = (dollars) => h - padY - (dollars / maxVal) * (h - padY - 20);
+
+      let costPoints = [];
+      let revPoints = [];
+      for (let s = 0; s <= maxStudents; s++) {
+        const cost = overhead + kitCost * s;
+        const rev = price * s;
+        costPoints.push(`${getX(s)},${getY(cost)}`);
+        revPoints.push(`${getX(s)},${getY(rev)}`);
+      }
+      
+      document.getElementById('pathCost').setAttribute('d', `M ${costPoints.join(' L ')}`);
+      document.getElementById('pathRev').setAttribute('d', `M ${revPoints.join(' L ')}`);
+      
+      // Grid items
+      for (let s = 2; s <= maxStudents; s += 2) {
+        const x = getX(s);
+        
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x);
+        line.setAttribute('y1', 20);
+        line.setAttribute('x2', x);
+        line.setAttribute('y2', h - padY);
+        line.setAttribute('stroke', 'rgba(255,255,255,0.03)');
+        line.setAttribute('class', 'dynamic-chart-item');
+        svg.appendChild(line);
+        
+        const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        txt.setAttribute('x', x);
+        txt.setAttribute('y', h - padY + 15);
+        txt.setAttribute('fill', 'rgba(255,255,255,0.3)');
+        txt.setAttribute('font-family', 'Space Mono');
+        txt.setAttribute('font-size', '8');
+        txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('class', 'dynamic-chart-item');
+        txt.textContent = s;
+        svg.appendChild(txt);
+      }
+    }
+
+    function renderMatrix(price, kitCost, totalFixed, leadFee, opsCost, minCohort, maxCohort) {
+      const body = document.getElementById('scenarioMatrixBody');
+      body.innerHTML = '';
+      
+      for (let s = 1; s <= 15; s++) {
+        const gross = price * s;
+        const kits = kitCost * s;
+        const netSurplus = gross - kits - totalFixed;
+        
+        let status = '';
+        if (s < minCohort) {
+          status = `<span style="color: var(--neon-orange); font-weight: bold;">Unfeasible</span>`;
+        } else if (netSurplus < 0) {
+          status = `<span style="color: var(--neon-pink); font-weight: bold;">Loss</span>`;
+        } else {
+          status = `<span style="color: var(--neon-green); font-weight: bold;">Surplus</span>`;
+        }
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${s} Students</strong></td>
+          <td class="mono">$${gross.toFixed(0)}</td>
+          <td class="mono">$${kits.toFixed(0)}</td>
+          <td class="mono" style="color: var(--neon-cyan);">$${leadFee.toFixed(0)}</td>
+          <td class="mono">$${opsCost.toFixed(0)}</td>
+          <td class="mono" style="color: ${netSurplus >= 0 ? 'var(--neon-green)' : 'var(--neon-pink)'}">$${netSurplus.toFixed(0)}</td>
+          <td>${status}</td>
+        `;
+        body.appendChild(tr);
+      }
+    }
+
+    function getFormattedDate(d) {
+      return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function getOffsetDate(baseDate, offsetDays) {
+      const d = new Date(baseDate.getTime());
+      d.setDate(d.getDate() + offsetDays);
+      return d;
+    }
+
+    function renderPromoCalendar() {
+      const startDateVal = document.getElementById('opStartDate').value;
+      if (!startDateVal) return;
+      
+      const parts = startDateVal.split('-');
+      const baseDate = new Date(parts[0], parts[1] - 1, parts[2]);
+
+      const calendarBlock = document.getElementById('promoCalendarBlock');
+      calendarBlock.innerHTML = '';
+
+      const title = document.getElementById('opTitle').value || "micro:pet friend";
+      const maxCohort = document.getElementById('opMaxCohort').value || 12;
+
+      const milestones = [
+        {
+          offset: -42,
+          phase: '📢 1. The Teaser (6 Weeks Out)',
+          summary: 'Concept Spotlight',
+          copy: `✨ Adopt a virtual pet that you program yourself! Introducing our upcoming 4-week cohort: "${title}". Students (ages 8-14) learn basic coding, sensors, and physical crafting by building a retro Tamagotchi in cardboard & silicon. Capped at ${maxCohort} students. Link in bio to apply!`
+        },
+        {
+          offset: -28,
+          phase: '🚀 2. Registration Open (4 Weeks Out)',
+          summary: 'Early Bird Launch',
+          copy: `🚦 ADOPTION IS OPEN! "${title}" has opened student slots. Students code a physical micro:bit V2 virtual pet, wiring its emotional expressions and decay counters, then craft custom cardboard habitats. Core hardware kit (micro:bit V2 + portable batteries + lanyard + crafts) included. Sign up now!`
+        },
+        {
+          offset: -21,
+          phase: '✉️ 3. Pedagogy Story (3 Weeks Out)',
+          summary: 'Newsletter: Narrative-driven hardware',
+          copy: `Why virtual pets? Abstract code (variables, conditionals) can be intimidating for 10-year-olds. But when code determines if their physical cardboard pet is shivering, hungry, or sleeping, students get emotionally invested in making their logic correct. Learn more about "${title}" today.`
+        },
+        {
+          offset: -7,
+          phase: '🎟️ 4. Final Seat Push (1 Week Out)',
+          summary: 'Urgency Post: 2 Desks Left',
+          copy: `⚠️ LAST CALL! Only two desks remain for the upcoming ${title} cohort. Starts next week! Watch your child transition from gaming consumer to digital maker. Direct link in bio.`
+        },
+        {
+          offset: 0,
+          phase: '🏁 5. Cohort Starts (Launch Day)',
+          summary: 'Kickoff Post: Session 1',
+          copy: `We are live! Session 1 of ${title} kicking off today. Week 1 is all about Hello Expressions and mapping A/B buttons. Follow along over the next 4 weeks to see what our makers construct! 🚀`
+        }
+      ];
+
+      milestones.forEach((m, idx) => {
+        const date = getOffsetDate(baseDate, m.offset);
+        const card = document.createElement('div');
+        card.className = 'social-post-card';
+        card.innerHTML = `
+          <div class="social-post-header">
+            <span style="font-family: var(--font-heading); font-weight: 600; color: #fff;">${m.phase}</span>
+            <span class="mono" style="color: var(--neon-orange); font-size: 0.8rem;">${getFormattedDate(date)}</span>
+          </div>
+          <p style="color: #fff; font-size: 0.9rem; margin-bottom: 0.5rem;"><strong>Copy Title:</strong> ${m.summary}</p>
+          <p style="font-size: 0.85rem; line-height: 1.5; background-color: rgba(0,0,0,0.2); padding: 0.75rem; border-radius: 4px; border: 1px solid var(--border-color);" id="copyText-${idx}">${m.copy}</p>
+          <div style="text-align: right; margin-top: 0.5rem;">
+            <button class="copy-btn" onclick="copyCopyText(${idx})">📋 Copy Content</button>
+          </div>
+        `;
+        calendarBlock.appendChild(card);
+      });
+    }
+
+    function copyCopyText(idx) {
+      const text = document.getElementById(`copyText-${idx}`).textContent;
+      navigator.clipboard.writeText(text);
+      
+      const toast = document.getElementById('toastMessage');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    // LOCAL STORAGE HANDLERS
+    function saveToLocalStorage() {
+      const title = document.getElementById('opTitle').value;
+      const ageMin = parseInt(document.getElementById('opAgeMin').value) || 8;
+      const ageMax = parseInt(document.getElementById('opAgeMax').value) || 14;
+      const ticketPrice = parseFloat(document.getElementById('opTicketPrice').value) || 0;
+      const minCohort = parseInt(document.getElementById('opMinCohort').value) || 1;
+      const maxCohort = parseInt(document.getElementById('opMaxCohort').value) || 1;
+      const kitCost = parseFloat(document.getElementById('opKitCost').value) || 0;
+      const venueRent = parseFloat(document.getElementById('opVenueRent').value) || 0;
+      const travel = parseFloat(document.getElementById('opTravel').value) || 0;
+      const general = parseFloat(document.getElementById('opGeneralOverhead').value) || 0;
+      
+      const isLeadFlat = document.getElementById('opLeadPayFlatToggle').checked;
+      const leadPrepRate = parseFloat(document.getElementById('opLeadPrepRate').value) || 0;
+      const leadPrepHours = parseFloat(document.getElementById('opLeadPrepHours').value) || 0;
+      const leadSessionRate = parseFloat(document.getElementById('opLeadSessionRate').value) || 0;
+      const leadSessionHours = parseFloat(document.getElementById('opLeadSessionHours').value) || 0;
+      const leadFlatFee = parseFloat(document.getElementById('opLeadFlatFee').value) || 0;
+
+      const settings = {
+        title, ageMin, ageMax, ticketPrice, minCohort, maxCohort, kitCost, venueRent, travel, general,
+        isLeadFlat, leadPrepRate, leadPrepHours, leadSessionRate, leadSessionHours, leadFlatFee,
+        location: document.getElementById('opLocation').value,
+        startDate: document.getElementById('opStartDate').value,
+        assistants: activeAssistants
+      };
+
+      localStorage.setItem('microbit_pet_settings', JSON.stringify(settings));
+      
+      const toast = document.getElementById('toastMessage');
+      toast.textContent = "💾 Settings Saved to LocalStorage!";
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+        toast.textContent = "📋 Copied to Clipboard!";
+      }, 2500);
+    }
+
+    function loadFromLocalStorage() {
+      const settings = JSON.parse(localStorage.getItem('microbit_pet_settings'));
+      if (!settings) return;
+
+      document.getElementById('opTitle').value = settings.title || "micro:pet friend";
+      document.getElementById('opAgeMin').value = settings.ageMin || 8;
+      document.getElementById('opAgeMax').value = settings.ageMax || 14;
+      document.getElementById('opTicketPrice').value = settings.ticketPrice || 220;
+      document.getElementById('opMinCohort').value = settings.minCohort || 6;
+      document.getElementById('opMaxCohort').value = settings.maxCohort || 12;
+      document.getElementById('opKitCost').value = settings.kitCost || 29;
+      document.getElementById('opVenueRent').value = settings.venueRent || 350;
+      document.getElementById('opTravel').value = settings.travel || 100;
+      document.getElementById('opGeneralOverhead').value = settings.general || 80;
+      
+      document.getElementById('opLocation').value = settings.location || 'singapore';
+      document.getElementById('opStartDate').value = settings.startDate || '';
+      
+      document.getElementById('opLeadPayFlatToggle').checked = settings.isLeadFlat;
+      document.getElementById('opLeadPrepRate').value = settings.leadPrepRate || 50;
+      document.getElementById('opLeadPrepHours').value = settings.leadPrepHours || 10;
+      document.getElementById('opLeadSessionRate').value = settings.leadSessionRate || 60;
+      document.getElementById('opLeadSessionHours').value = settings.leadSessionHours || 2.5;
+      document.getElementById('opLeadFlatFee').value = settings.leadFlatFee || 1200;
+
+      activeAssistants = settings.assistants || [];
+      
+      const savedParts = localStorage.getItem('microbit_pet_kit_parts');
+      if (savedParts) {
+        activeParts = JSON.parse(savedParts);
+      } else {
+        const presetKey = settings.location || 'singapore';
+        activeParts = JSON.parse(JSON.stringify(presets[presetKey].parts));
+      }
+
+      toggleLeadPayFields();
+      renderAssistants();
+      renderParts();
+      updateCalculations();
+    }
+
+    function resetDefaults() {
+      localStorage.removeItem('microbit_pet_settings');
+      localStorage.removeItem('microbit_pet_kit_parts');
+      document.getElementById('opLocation').value = 'singapore';
+      onLocationPresetChange();
+    }
+
+    // ICS calendar exporter
+    function downloadCalendarICS() {
+      const startDateVal = document.getElementById('opStartDate').value;
+      if (!startDateVal) {
+        alert("Please select a Start Date to generate the calendar.");
+        return;
+      }
+      
+      const parts = startDateVal.split('-');
+      const baseDate = new Date(parts[0], parts[1] - 1, parts[2]);
+
+      const title = document.getElementById('opTitle').value || "micro:pet friend";
+      const price = document.getElementById('opTicketPrice').value;
+      const maxCohort = document.getElementById('opMaxCohort').value;
+      const locationPreset = document.getElementById('opLocation').value;
+      
+      const locationNames = {
+        chiangmai: 'Old Town Maker Space, Chiang Mai, Thailand',
+        singapore: 'Singapore Downtown Tech Center, Singapore',
+        'us-eu': 'Seattle Maker Studio, WA, USA',
+        custom: 'Workshop Studio'
+      };
+      
+      const locationName = locationNames[locationPreset] || 'Workshop Studio';
+
+      // 4 milestones + 4 sessions = 8 events
+      const events = [
+        {
+          offset: -42,
+          summary: `📢 Promo: ${title} Teaser Campaign`,
+          desc: `Instagram / Threads Teaser Post\n\n✨ Adopt a virtual pet that you program yourself! Introducing our upcoming 4-week cohort: "${title}".`
+        },
+        {
+          offset: -28,
+          summary: `🚀 Promo: ${title} Registration Open`,
+          desc: `Official Launch & Early Bird tickets open!\n\nTuition: $${price} (includes micro:bit hardware kit). Capped at ${maxCohort} students.`
+        },
+        {
+          offset: -21,
+          summary: `✉️ Promo: ${title} Pedagogy Story`,
+          desc: `Highlight emotional learning, hardware variables, and custom cardboard casing.`
+        },
+        {
+          offset: -7,
+          summary: `🎟️ Promo: ${title} Final Seat Push`,
+          desc: `Only 2 desks left for the upcoming cohort.`
+        },
+        {
+          offset: 0,
+          summary: `👾 ${title}: Week 1 Class Kickoff`,
+          desc: `Week 1: Hello Expressions & Inputs.\nLocation: ${locationName}`
+        },
+        {
+          offset: 7,
+          summary: `🍎 ${title}: Week 2 Class`,
+          desc: `Week 2: Variables (Feeding & Energy Decay).\nLocation: ${locationName}`
+        },
+        {
+          offset: 14,
+          summary: `🌡️ ${title}: Week 3 Class`,
+          desc: `Week 3: Conditionals (If/Else Pet Logic & Temperature Sensing).\nLocation: ${locationName}`
+        },
+        {
+          offset: 21,
+          summary: `📦 ${title}: Week 4 Craft & Showcase`,
+          desc: `Week 4: Motion Sensors, Cardboard Crafting & Graduation Showcase!\nLocation: ${locationName}`
+        }
+      ];
+
+      let icsContent = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//microbit pet//Instructor Calendar//EN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\n";
+      const nowISO = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+
+      events.forEach((evt, idx) => {
+        const d = new Date(baseDate.getTime());
+        d.setDate(d.getDate() + evt.offset);
+        
+        const dateStr = getICSDate(d);
+        const nextDateStr = getICSNextDate(d);
+        const uid = `microbit-pet-event-${idx}-${dateStr}@microbitpet`;
+        
+        const cleanSummary = evt.summary.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,");
+        const cleanLocation = locationName.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,");
+        const cleanDesc = evt.desc
+          .replace(/\\/g, "\\\\")
+          .replace(/;/g, "\\;")
+          .replace(/,/g, "\\,")
+          .replace(/\n/g, "\\n");
+        
+        icsContent += "BEGIN:VEVENT\r\n";
+        icsContent += `UID:${uid}\r\n`;
+        icsContent += `DTSTAMP:${nowISO}\r\n`;
+        icsContent += `DTSTART;VALUE=DATE:${dateStr}\r\n`;
+        icsContent += `DTEND;VALUE=DATE:${nextDateStr}\r\n`;
+        icsContent += `SUMMARY:${cleanSummary}\r\n`;
+        icsContent += `DESCRIPTION:${cleanDesc}\r\n`;
+        icsContent += `LOCATION:${cleanLocation}\r\n`;
+        icsContent += "END:VEVENT\r\n";
+      });
+
+      icsContent += "END:VCALENDAR";
+
+      const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      triggerFileDownload(`${slug}-marketing-schedule.ics`, icsContent, "text/calendar");
+    }
+
+    function getICSDate(d) {
+      const y = d.getFullYear();
+      let m = d.getMonth() + 1;
+      let r = d.getDate();
+      if (m < 10) m = '0' + m;
+      if (r < 10) r = '0' + r;
+      return `${y}${m}${r}`;
+    }
+
+    function getICSNextDate(d) {
+      const next = new Date(d.getTime());
+      next.setDate(next.getDate() + 1);
+      return getICSDate(next);
+    }
+
+    function triggerFileDownload(filename, text, contentType) {
+      const blob = new Blob([text], { type: contentType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      window.dispatchEvent(new CustomEvent('ics_download_triggered', { detail: filename }));
+    }
+  </script>
+</body>
+</html>

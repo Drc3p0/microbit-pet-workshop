@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Registration - micro:pet friend</title>
+  <meta name="description" content="Register for the upcoming micro:pet friend hardware crafting and block coding workshop series.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .form-container {
+      max-width: 650px;
+      margin: 3rem auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header>
+    <div class="container nav-container">
+      <a href="index.html" class="logo" id="headerLogo">
+        <span>micro:pet</span> friend
+      </a>
+      <nav>
+        <ul>
+          <li><a href="index.html">Workshop Details</a></li>
+          <li><a href="curriculum.html">Curriculum & Lessons</a></li>
+          <li><a href="signup.html" class="active">Signup</a></li>
+          <li><a href="internal.html" style="opacity: 0.5;">[Internal Ops]</a></li>
+        </ul>
+      </nav>
+      <div>
+        <a href="signup.html" class="btn btn-primary btn-sm">Adopt A Pet</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Content Form -->
+  <section style="padding: 3rem 0;">
+    <div class="container">
+      
+      <div class="form-container card">
+        <span class="badge badge-green">Adopt A Pet</span>
+        <h2 style="font-size: 2rem; margin-bottom: 0.5rem; color: #fff;">Register Student</h2>
+        <p style="margin-bottom: 2rem;">Please fill out the adoption form below. For students under 18, a parent or guardian must submit the details.</p>
+        
+        <form id="signupForm" onsubmit="handleSignupSubmit(event)">
+          
+          <div class="grid-2" style="gap: 1.5rem;">
+            <div class="form-group">
+              <label for="parentName">Parent / Guardian Name</label>
+              <input type="text" id="parentName" class="form-control" required placeholder="e.g. Alice Smith">
+            </div>
+            <div class="form-group">
+              <label for="studentName">Student Full Name</label>
+              <input type="text" id="studentName" class="form-control" required placeholder="e.g. Charlie Smith">
+            </div>
+          </div>
+
+          <div class="grid-2" style="gap: 1.5rem;">
+            <div class="form-group">
+              <label for="studentAge">Student Age</label>
+              <select id="studentAge" class="form-control select-control" required>
+                <option value="" disabled selected>Select age</option>
+                <option value="8">8 Years Old</option>
+                <option value="9">9 Years Old</option>
+                <option value="10">10 Years Old</option>
+                <option value="11">11 Years Old</option>
+                <option value="12">12 Years Old</option>
+                <option value="13">13 Years Old</option>
+                <option value="14">14 Years Old</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="contactEmail">Contact Email Address</label>
+              <input type="email" id="contactEmail" class="form-control" required placeholder="e.g. alice@example.com">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="codingExp">Coding / Hardware Experience</label>
+            <select id="codingExp" class="form-control select-control">
+              <option value="none">Total Beginner (No coding experience)</option>
+              <option value="scratch">Some block coding (Scratch / Minecraft / LEGO)</option>
+              <option value="text">Text programming (Python / JavaScript)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="locationSelect">Preferred Class Location</label>
+            <select id="locationSelect" class="form-control select-control" onchange="calculateTotalFees()">
+              <option value="chiangmai">Chiang Mai Old Town ($60 Tuition)</option>
+              <option value="singapore">Singapore Downtown ($220 Tuition)</option>
+              <option value="us-eu">Seattle Studio, WA ($320 Tuition)</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="background-color: rgba(255,255,255,0.02); border: 3px solid var(--border-color); padding: 1.25rem; margin: 2rem 0;">
+            <label style="margin-bottom: 1rem; display: block; font-weight: 600; color: #fff;">Hardware Kit Selection</label>
+            
+            <div class="checkbox-group" style="margin-bottom: 1rem;">
+              <input type="radio" name="kitSelect" id="kitOptionBuy" value="buy" checked onchange="calculateTotalFees()">
+              <label for="kitOptionBuy" style="text-transform: none; font-family: var(--font-body); font-size: 0.95rem; color: var(--text-main); margin-bottom: 0; cursor: pointer;">
+                <strong>Adopt Complete Pet Kit (<span id="buyKitCostLabel">+$29</span>)</strong><br>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">Includes your own micro:bit board, battery pack, batteries, strap, and cardboard crafting housing to take home.</span>
+              </label>
+            </div>
+            
+            <div class="checkbox-group">
+              <input type="radio" name="kitSelect" id="kitOptionBring" value="bring" onchange="calculateTotalFees()">
+              <label for="kitOptionBring" style="text-transform: none; font-family: var(--font-body); font-size: 0.95rem; color: var(--text-main); margin-bottom: 0; cursor: pointer;">
+                <strong>Bring Own micro:bit V2 (+$5 materials only fee)</strong><br>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">Select this if your student already owns a micro:bit V2. We will provide battery packs, lanyards, and crafting templates for class use.</span>
+              </label>
+            </div>
+          </div>
+
+          <div style="background-color: rgba(57, 255, 20, 0.05); border: 2px solid rgba(57, 255, 20, 0.25); padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <div>
+              <span class="mono" style="font-size: 0.8rem; color: var(--neon-cyan); letter-spacing: 1px;">TOTAL ESTIMATED COST:</span>
+              <h3 id="feeDisplay" style="font-size: 1.8rem; font-weight: 800; color: #fff; margin-top: 0.25rem;">$249</h3>
+            </div>
+            <div style="text-align: right;">
+              <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Local currency equivalent:</span>
+              <span id="currencyEquivalent" class="mono" style="font-size: 0.95rem; color: var(--neon-orange);">3,800 THB</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem 0;">Submit Adoption Registration &rarr;</button>
+        </form>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Success Toast -->
+  <div id="successToast" class="toast">
+    🎉 Registration Submitted! Check email for details.
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-grid">
+      <div>
+        <a href="index.html" class="footer-logo" id="footerLogo"><span>micro:pet</span> friend</a>
+        <p style="font-size: 0.85rem; margin-top: 1rem; max-width: 250px;">
+          A creative coding and hardware design workshop series for kids. Powered by micro:bit.
+        </p>
+      </div>
+      <div>
+        <h4 style="font-family: var(--font-game); font-size: 0.55rem; margin-bottom: 1rem; color: #fff;">Navigation</h4>
+        <ul class="footer-links">
+          <li><a href="index.html">Details & Specs</a></li>
+          <li><a href="curriculum.html">Curriculum Portal</a></li>
+          <li><a href="signup.html">Student Signup</a></li>
+          <li><a href="internal.html">Internal Administration</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 style="font-family: var(--font-game); font-size: 0.55rem; margin-bottom: 1rem; color: #fff;">References</h4>
+        <ul class="footer-links">
+          <li><a href="https://makecode.microbit.org/" target="_blank">Microsoft MakeCode</a></li>
+          <li><a href="https://microbit.org/" target="_blank">micro:bit Foundation</a></li>
+          <li><a href="https://studio.code.org/" target="_blank">Code.org Grade 5 Maker</a></li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="container copyright">
+      <span id="footerCopyright">© 2026 micro:pet friend. All rights reserved.</span>
+      <span style="color: var(--neon-green);">Built with Antigravity 💚</span>
+    </div>
+  </footer>
+
+  <script>
+    // Rates Fallbacks
+    const locationRates = {
+      chiangmai: { tuition: 60, display: 'THB', rate: 34 },
+      singapore: { tuition: 220, display: 'SGD', rate: 1.34 },
+      'us-eu': { tuition: 320, display: 'USD', rate: 1.0 }
+    };
+
+    let customKitCost = 29.00;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // Sync names
+      const settings = JSON.parse(localStorage.getItem('microbit_pet_settings'));
+      if (settings) {
+        const title = settings.title || "micro:pet friend";
+        document.getElementById('headerLogo').innerHTML = `<span>${title.split(' ')[0]}</span> ${title.split(' ').slice(1).join(' ')}`;
+        document.getElementById('footerLogo').innerHTML = `<span>${title.split(' ')[0]}</span> ${title.split(' ').slice(1).join(' ')}`;
+        document.getElementById('footerCopyright').textContent = `© 2026 ${title}. All rights reserved.`;
+
+        // Update default tuition values from saved config
+        if (settings.location && settings.ticketPrice) {
+          locationRates[settings.location].tuition = settings.ticketPrice;
+          document.getElementById('locationSelect').value = settings.location;
+        }
+      }
+
+      // Sync custom kit cost
+      const savedParts = localStorage.getItem('microbit_pet_kit_parts');
+      if (savedParts) {
+        const parts = JSON.parse(savedParts);
+        let sum = 0;
+        parts.forEach(p => sum += p.cost);
+        customKitCost = sum;
+        document.getElementById('buyKitCostLabel').textContent = `+$${customKitCost.toFixed(2)}`;
+      }
+
+      calculateTotalFees();
+    });
+
+    function calculateTotalFees() {
+      const location = document.getElementById('locationSelect').value;
+      const buyKit = document.getElementById('kitOptionBuy').checked;
+      
+      const config = locationRates[location] || locationRates['singapore'];
+      const kitCost = buyKit ? customKitCost : 5.00;
+      const totalUSD = config.tuition + kitCost;
+
+      document.getElementById('feeDisplay').textContent = `$${totalUSD.toFixed(0)}`;
+      
+      const localTotal = Math.round(totalUSD * config.rate);
+      let localString = '';
+      if (config.display === 'THB') {
+        localString = `${localTotal.toLocaleString()} THB`;
+      } else if (config.display === 'SGD') {
+        localString = `S$${localTotal.toLocaleString()}`;
+      } else {
+        localString = `$${localTotal}`;
+      }
+      document.getElementById('currencyEquivalent').textContent = localString;
+    }
+
+    function handleSignupSubmit(event) {
+      event.preventDefault();
+      const toast = document.getElementById('successToast');
+      toast.classList.add('show');
+      
+      document.getElementById('signupForm').reset();
+      calculateTotalFees();
+      
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 4000);
+    }
+  </script>
+</body>
+</html>

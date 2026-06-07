@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Curriculum Portal - micro:pet friend</title>
+  <meta name="description" content="Detailed step-by-step lesson manuals and visual block coding guides for the micro:pet friend student cohort.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .portal-nav {
+      position: sticky;
+      top: 110px;
+    }
+    .lesson-section {
+      scroll-margin-top: 110px;
+      margin-bottom: 6rem !important;
+    }
+    .step-box {
+      background: rgba(255, 255, 255, 0.02);
+      border: 2px solid var(--border-color);
+      border-radius: 0;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .step-title {
+      font-family: var(--font-heading);
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .step-number {
+      background-color: var(--neon-green);
+      color: #000;
+      font-family: var(--font-game);
+      font-size: 0.55rem;
+      width: 26px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cyan-num {
+      background-color: var(--neon-cyan);
+    }
+    .orange-num {
+      background-color: var(--neon-orange);
+    }
+    .purple-num {
+      background-color: var(--neon-purple);
+    }
+    .step-list {
+      margin-left: 1.5rem;
+      margin-top: 0.75rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .step-list li {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .step-list strong {
+      color: #fff;
+    }
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 1.5rem;
+      background-color: rgba(255, 255, 255, 0.01);
+      border: 2px dashed var(--border-color);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 768px) {
+      .vocab-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .code-comment { color: #6a9955; font-style: italic; }
+    .code-keyword { color: #569cd6; font-weight: bold; }
+    .code-func { color: #dcdcaa; }
+    .code-str { color: #ce9178; }
+    .code-num { color: #b5cea8; }
+    
+    /* MakeCode CSS Blocks mimicking Microsoft MakeCode Block UI */
+    .mc-block {
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #fff;
+      padding: 0.45rem 0.75rem;
+      margin: 0.35rem 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 2px 2px 0px rgba(0,0,0,0.15);
+      border: 1px solid rgba(255,255,255,0.1);
+      position: relative;
+    }
+    
+    .mc-basic {
+      background-color: #007aee; /* Basic - Blue */
+    }
+    
+    .mc-input {
+      background-color: #e3008c; /* Input - Pink */
+      border-radius: 6px;
+    }
+    
+    .mc-variables {
+      background-color: #ec5b29; /* Variables - Orange */
+    }
+    
+    .mc-logic {
+      background-color: #008e9b; /* Logic - Teal */
+    }
+    
+    .mc-loops {
+      background-color: #107c41; /* Loops - Green */
+    }
+    
+    .mc-input-select {
+      background-color: rgba(0,0,0,0.2);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      padding: 0.1rem 0.35rem;
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+    }
+    
+    .mc-input-val {
+      background-color: #fff;
+      color: #000;
+      border: none;
+      padding: 0.1rem 0.4rem;
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      font-weight: bold;
+    }
+    
+    .mc-led-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      width: 40px;
+      height: 40px;
+      background-color: rgba(0,0,0,0.3);
+      padding: 2px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .mc-led-dot {
+      background-color: #500;
+      width: 100%;
+      height: 100%;
+    }
+    .mc-led-dot.active {
+      background-color: #ff3333;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header>
+    <div class="container nav-container">
+      <a href="index.html" class="logo" id="headerLogo">
+        <span>micro:pet</span> friend
+      </a>
+      <nav>
+        <ul>
+          <li><a href="index.html">Workshop Details</a></li>
+          <li><a href="curriculum.html" class="active">Curriculum & Lessons</a></li>
+          <li><a href="signup.html">Signup</a></li>
+          <li><a href="internal.html" style="opacity: 0.5;">[Internal Ops]</a></li>
+        </ul>
+      </nav>
+      <div>
+        <a href="signup.html" class="btn btn-primary btn-sm">Adopt A Pet</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Title Banner -->
+  <section style="padding: 4rem 0 2rem; background: linear-gradient(rgba(57, 255, 20, 0.04) 0%, rgba(0,0,0,0) 100%);">
+    <div class="container">
+      <span class="badge badge-green">Maker Manual & Educator Portal</span>
+      <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;" id="portalMainTitle">micro:pet friend Syllabus Portal</h1>
+      <p style="margin-bottom: 0; max-width: 700px;">Welcome to your virtual pet handbook. Scroll to access connection methods, 4-week step-by-step guides, interactive MakeCode blocks, and diagnostic assistance.</p>
+    </div>
+  </section>
+
+  <!-- Portal Dashboard Layout -->
+  <div class="container portal-layout">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="portal-sidebar">
+      <div class="portal-nav">
+        <h4 style="font-family: var(--font-game); font-size: 0.45rem; color: var(--text-muted); margin-bottom: 0.75rem; padding-left: 1rem;">Handbook Navigation</h4>
+        <ul class="portal-menu">
+          <li class="portal-menu-item active"><a href="#setup">🔌 Connecting micro:bit</a></li>
+          <li class="portal-menu-item"><a href="#week1">1️⃣ Week 1: Hello expressions</a></li>
+          <li class="portal-menu-item"><a href="#week2">2️⃣ Week 2: Food & variables</a></li>
+          <li class="portal-menu-item"><a href="#week3">3️⃣ Week 3: If/Else pet logic</a></li>
+          <li class="portal-menu-item"><a href="#week4">4️⃣ Week 4: Motion & Crafting</a></li>
+          <li class="portal-menu-item"><a href="#firmware">💾 Code Templates Library</a></li>
+          <li class="portal-menu-item"><a href="#troubleshooting">🐛 Diagnostic Cheat Sheet</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Main Content Portal -->
+    <main class="portal-content">
+      
+      <!-- Connection Guide -->
+      <section id="setup" class="lesson-section">
+        <h2>🔌 Connecting Your micro:bit</h2>
+        <p>To write program blocks and send them to your physical micro:bit board, we will use the free Microsoft MakeCode browser interface. Follow these connection methods depending on your laptop configuration:</p>
+        
+        <!-- Method A -->
+        <div class="card" style="margin-top: 1.5rem; border-color: rgba(0, 240, 255, 0.2);">
+          <span class="badge badge-cyan">Method A (Recommended)</span>
+          <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem; color: #fff;">Direct Flashing via WebUSB</h3>
+          <p style="font-size: 0.9rem; margin-bottom: 1rem;">This links the web browser directly to your plugged-in micro:bit, allowing you to flash code with a single click.</p>
+          
+          <ol class="step-list">
+            <li><strong>Plug in the board:</strong> Connect your micro:bit to your laptop using a micro-USB cable. The board's status light on the back will glow.</li>
+            <li><strong>Open MakeCode:</strong> Navigate to <a href="https://makecode.microbit.org" target="_blank">makecode.microbit.org</a> on Google Chrome or Microsoft Edge.</li>
+            <li><strong>Pair Device:</strong> Click the gear icon in the top right, select **Pair Device**. Follow the prompt, select your micro:bit from the list, and click **Connect**.</li>
+            <li><strong>Download instantly:</strong> Now, clicking the purple **Download** button in the bottom left compiles and flashes the code onto your board automatically in 2 seconds!</li>
+          </ol>
+        </div>
+
+        <!-- Method B -->
+        <div class="card" style="margin-top: 1.5rem; border-color: rgba(255, 157, 0, 0.2);">
+          <span class="badge badge-orange">Method B (Backup)</span>
+          <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem; color: #fff;">File Drag-and-Drop</h3>
+          <p style="font-size: 0.9rem; margin-bottom: 1rem;">Use this method if WebUSB is disabled or blocked on your school Chromebooks.</p>
+          
+          <ol class="step-list">
+            <li><strong>Download HEX file:</strong> Click the purple **Download** button in MakeCode. The browser will download a file named `microbit-Untitled.hex` to your computer.</li>
+            <li><strong>Locate micro:bit Drive:</strong> Open your computer's File Explorer (Windows) or Finder (Mac). The micro:bit will appear listed as an external drive named **MICROBIT**.</li>
+            <li><strong>Drag and drop:</strong> Drag the downloaded `.hex` file and drop it directly inside the MICROBIT drive folder. The yellow light on the back of the board will blink rapidly. Once blinking stops, your program is running!</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Week 1 -->
+      <section id="week1" class="lesson-section">
+        <span class="badge badge-green">Week 1 Handbook</span>
+        <h2>1️⃣ Onboarding: Hello Expressions & Inputs</h2>
+        
+        <div class="vocab-grid">
+          <div>
+            <strong>Learning Objectives:</strong>
+            <ul style="margin-left: 1rem; margin-top: 0.25rem; font-size: 0.85rem;">
+              <li>Understand the difference between hardware inputs and outputs.</li>
+              <li>Configure 5x5 LED array patterns to show expressions.</li>
+              <li>Map event handlers to Button A and Button B pressed inputs.</li>
+            </ul>
+          </div>
+          <div>
+            <strong>Vocabulary Words:</strong>
+            <ul style="margin-left: 1rem; margin-top: 0.25rem; font-size: 0.85rem;">
+              <li><em>Output:</em> Visuals or sounds produced by the board (LED screen, buzzer).</li>
+              <li><em>Input:</em> Signals received by the board (buttons, sensors).</li>
+              <li><em>Event Handler:</em> Code that waits for an action (like a button click) to trigger.</li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="mono" style="color: var(--neon-orange); font-size: 0.7rem; margin-bottom: 1.5rem;">⏱️ DAILY TIME BUDGET: 15m Hook | 25m Concepts | 10m Break | 50m Coding Lab | 20m Playtest</p>
+
+        <!-- Step 1 -->
+        <div class="step-box">
+          <div class="step-title">
+            <span class="step-number">1</span>
+            <span>Unboxing & Hello World Onboarding (15 min)</span>
+          </div>
+          <p>We start by exploring what a micro:bit is. We examine the hardware board: the 5x5 LED screen, the A/B buttons, the back chips, and the battery plug. Then we write our first "Hello World" scroll script to verify the connection:</p>
+          <ul class="step-list">
+            <li>Drag a <div class="mc-block mc-basic">show string <span class="mc-input-val">"HELLO"</span></div> block into the green <div class="mc-block mc-loops">on start</div> block.</li>
+            <li>Flash this code. Watch the letters scroll across your screen!</li>
+          </ul>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step-box">
+          <div class="step-title">
+            <span class="step-number">2</span>
+            <span>Designing Face Expressions (25 min)</span>
+          </div>
+          <p>Let's design faces for our pet. In our physical Maker Journals, kids draw three expressions mapping onto a 5x5 grid: **Happy**, **Sad/Hungry**, and **Sleeping**. We translate these drawings into MakeCode LEDs:</p>
+          
+          <div style="margin: 1rem 0;">
+            <div class="mc-block mc-basic">
+              show leds <br>
+              <div class="mc-led-grid" style="margin-left: 10px;">
+                <div class="mc-led-dot"></div><div class="mc-led-dot active"></div><div class="mc-led-dot"></div><div class="mc-led-dot active"></div><div class="mc-led-dot"></div>
+                <div class="mc-led-dot"></div><div class="mc-led-dot active"></div><div class="mc-led-dot"></div><div class="mc-led-dot active"></div><div class="mc-led-dot"></div>
+                <div class="mc-led-dot"></div><div class="mc-led-dot"></div><div class="mc-led-dot"></div><div class="mc-led-dot"></div><div class="mc-led-dot"></div>
+                <div class="mc-led-dot active"></div><div class="mc-led-dot"></div><div class="mc-led-dot"></div><div class="mc-led-dot"></div><div class="mc-led-dot active"></div>
+                <div class="mc-led-dot"></div><div class="mc-led-dot active"></div><div class="mc-led-dot active"></div><div class="mc-led-dot active"></div><div class="mc-led-dot"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step-box">
+          <div class="step-title">
+            <span class="step-number">3</span>
+            <span>Mapping Button Inputs (50 min)</span>
+          </div>
+          <p>Now, let's make our pet respond when we click our A/B buttons. We program Button A to show our Happy expression, and Button B to show our Sleeping expression.</p>
+          
+          <h4 style="color:#fff; font-size: 0.95rem; margin-top: 1rem; margin-bottom: 0.5rem;">The MakeCode Block Structure:</h4>
+          <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            <div>
+              <div class="mc-block mc-input">on button <span class="mc-input-select">A</span> pressed</div><br>
+              <div class="mc-block mc-basic" style="margin-left: 20px;">show icon <span class="mc-input-select">Happy</span></div>
+            </div>
+            <div>
+              <div class="mc-block mc-input">on button <span class="mc-input-select">B</span> pressed</div><br>
+              <div class="mc-block mc-basic" style="margin-left: 20px;">show icon <span class="mc-input-select">Asleep</span></div>
+            </div>
+          </div>
+          
+          <div class="callout callout-warning">
+            <div class="callout-title">🦖 Educator Tip: Quick Hook Game</div>
+            <p>Once flashed, hold a mini "Simon Says" game where the instructor calls out "Sleeping!" or "Happy!" and kids must press their buttons to show the correct face on their boards. This reinforces input-to-output maps.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Week 2 -->
+      <section id="week2" class="lesson-section">
+        <span class="badge badge-cyan">Week 2 Handbook</span>
+        <h2>2️⃣ Variables: Feeding & Energy Decay</h2>
+        
+        <div class="vocab-grid">
+          <div>
+            <strong>Learning Objectives:</strong>
+            <ul style="margin-left: 1rem; margin-top: 0.25rem; font-size: 0.85rem;">
+              <li>Explain what a variable is and how it holds numeric data.</li>
+              <li>Perform math operations (add/subtract) to modify variables.</li>
+              <li>Build a variable decay loop that triggers over time.</li>
+            </ul>
+          </div>
+          <div>
+            <strong>Vocabulary Words:</strong>
+            <ul style="margin-left: 1rem; margin-top: 0.25rem; font-size: 0.85rem;">
+              <li><em>Variable:</em> A container with a name that stores a piece of changing information.</li>
+              <li><em>Decay:</em> The gradual lowering of a variable's value over time.</li>
+              <li><em>Iteration:</em> Repeating a block of instructions (a loop).</li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="mono" style="color: var(--neon-orange); font-size: 0.7rem; margin-bottom: 1.5rem;">⏱️ DAILY TIME BUDGET: 15m Hook | 25m Concepts | 10m Break | 50m Coding Lab | 20m Playtest</p>
+
+        <!-- Step 1 -->
+        <div class="step-box">
+          <div class="step-title">
+            <span class="step-number cyan-num">1</span>
+            <span>Variable Introduction: The Energy Meter (15 min)</span>
+          </div>
+          <p>We explain variables. If we want our pet to get hungry, we need a way for the computer to remember a "health score". We create a new variable named `energy` and initialize it inside the start block:</p>
+          
+          <div style="margin: 0.75rem 0;">
+            <div class="mc-block mc-variables">set <span class="mc-input-select">energy</span> to <span class="mc-input-val">5</span></div>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step-box">
+          <div class="step-title">
+            <span class="step-number cyan-num">2</span>
+            <span>Button Feeding Counter (25 min)</span>
+          </div>
+          <p>Now, let's program Button A to feed the pet. Each time we press A, it adds 1 point to our `energy` variable, and then flashes a feeding animation:</p>
+          
+          <div style="margin: 0.75rem 0; display: flex; flex-direction: column;">
+            <div><div class="mc-block mc-input">on button <span class="mc-input-select">A</span> pressed</div></div>
+            <div><div class="mc-block mc-variables" style="margin-left: 20px;">change <span class="mc-input-select">energy</span> by <span class="mc-input-val">1</span></div></div>
+            <div><div class="mc-block mc-basic" style="margin-left: 20px;">show number <span class="mc-input-select">energy</span></div></div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step-box">
+          <div class="step-title">
+            <span class="step-number cyan-num">3</span>
+            <span>The Hunger Decay Loop (50 min)</span>
+          </div>
+          <p>If the pet never gets hungry, the game is too easy! We build a loop that automatically subtracts 1 energy point every 10 seconds. We use a green `forever` block and a `pause` block:</p>
+          
+          <div style="margin: 0.75rem 0; display: flex; flex-direction: column;">
+            <div><div class="mc-block mc-loops">forever</div></div>
+            <div><div class="mc-block mc-basic" style="margin-left: 20px;">pause <span class="mc-input-val">10000</span> ms</div></div>
+            <div><div class="mc-block mc-variables" style="margin-left: 20px;">change <span class="mc-input-select">energy</span> by <span class="mc-input-val">-1</span></div></div>
+            <div><div class="mc-block mc-basic" style="margin-left: 20px;">show number <span class="mc-input-select">energy</span></div></div>
+          </div>
+          
+          <div class="callout">
+            <div class="callout-title">💡 Coding Challenge</div>
+            <p>The energy variable can keep decreasing past 0 into negative numbers (like -3). How do we stop that? (Hint: That is what we will solve next week using If/Else conditions!)</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Week 3 -->
+      <section id="week3" class="lesson-section">
+        <span class="badge badge-orange">Week 3 Handbook</span>
+        <h2>3️⃣ If/Else: Conditional Logic & Temperature Shivering</h2>
+        
+        <div class="vocab-grid">
+          <div>
+            <strong>Learning Objectives:</strong>
+            <ul style="margin-left: 1rem; margin-top: 0.25rem; font-size: 0.85rem;">
+              <li>Write logical expressions comparing variables to constant values.</li>
+              <li>Build nested If/Else statements to drive animations.</li>
+              <li>Read internal sensor inputs (temperature) to change pet states.</li>
+            </ul>
+          </div>
+          <div>
+            <strong>Vocabulary Words:</strong>
+            <ul style="margin-left: 1rem; margin-top: 0.25rem; font-size: 0.85rem;">
+              <li><em>Conditional:</em> A statement that decides to run code only if something is true.</li>
+              <li><em>Comparison:</em> Checking if values are greater than, less than, or equal.</li>
+              <li><em>Sensor:</em> A hardware tool measuring physical environments.</li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="mono" style="color: var(--neon-orange); font-size: 0.7rem; margin-bottom: 1.5rem;">⏱️ DAILY TIME BUDGET: 15m Hook | 25m Concepts | 10m Break | 50m Coding Lab | 20m Playtest</p>
+
+        <!-- Step 1 -->
+        <div class="step-box">
+          <div class="step-title">
+            <span class="step-number orange-num">1</span>
+            <span>Decision Trees & IF Conditions (15 min)</span>
+          </div>
+          <p>We outline real-world decisions (e.g. IF it is raining, take an umbrella; ELSE leave it). We apply this to our pet's expressions: IF `energy` is less than 3, our pet is sad and needs food. ELSE, it is happy!</p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step-box">
+          <div class="step-title">
+            <span class="step-number orange-num">2</span>
+            <span>Coding the Expression logic (40 min)</span>
+          </div>
+          <p>Inside our main `forever` loop, we insert a teal logic block to check our energy level and update the LED face automatically:</p>
+          
+          <div style="margin: 0.75rem 0; display: flex; flex-direction: column;">
+            <div><div class="mc-block mc-loops">forever</div></div>
+            <div>
+              <div class="mc-block mc-logic" style="margin-left: 20px;">
+                if <span class="mc-input-select">energy &lt; 3</span> then
+              </div>
+            </div>
+            <div>
+              <div class="mc-block mc-basic" style="margin-left: 40px;">
+                show icon <span class="mc-input-select">Sad</span>
+              </div>
+            </div>
+            <div>
+              <div class="mc-block mc-logic" style="margin-left: 20px;">
+                else
+              </div>
+            </div>
+            <div>
+              <div class="mc-block mc-basic" style="margin-left: 40px;">
+                show icon <span class="mc-input-select">Happy</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step-box">
+          <div class="step-title">
+            <span class="step-number orange-num">3</span>
+            <span>Adding Temperature Sensitivity (35 min)</span>
+          </div>
+          <p>What if the pet gets too cold? We program the built-in thermometer. We check: IF the temperature sensor drops below 18°C, the pet shivers (blinks a shivering face) to alert the student.</p>
+          
+          <div style="margin: 0.75rem 0; display: flex; flex-direction: column;">
+            <div>
+              <div class="mc-block mc-logic">
+                if <span class="mc-input-select">temperature (°C) &lt; 18</span> then
+              </div>
+            </div>
+            <div>
+              <div class="mc-block mc-basic" style="margin-left: 20px;">
+                show string <span class="mc-input-val">"COLD!"</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Week 4 -->
+      <section id="week4" class="lesson-section">
+        <span class="badge badge-purple">Week 4 Handbook</span>
+        <h2>4️⃣ Motion, Cardboard Crafting & Showcase</h2>
+        
+        <div class="vocab-grid">
+          <div>
+            <strong>Learning Objectives:</strong>
+            <ul style="margin-left: 1rem; margin-top: 0.25rem; font-size: 0.85rem;">
+              <li>Read accelerometer shake inputs to trigger play animations.</li>
+              <li>Design and construct a physical casing/home for electronics.</li>
+              <li>Present and playtest custom projects with family and peers.</li>
+            </ul>
+          </div>
+          <div>
+            <strong>Vocabulary Words:</strong>
+            <ul style="margin-left: 1rem; margin-top: 0.25rem; font-size: 0.85rem;">
+              <li><em>Accelerometer:</em> A chip detecting tilting, motion speed, and shaking.</li>
+              <li><em>Chassis:</em> The physical box or frame that houses electronics.</li>
+              <li><em>Showcase:</em> An exhibition demonstrating custom-built models.</li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="mono" style="color: var(--neon-orange); font-size: 0.7rem; margin-bottom: 1.5rem;">⏱️ DAILY TIME BUDGET: 15m Motion | 45m Cardboard Crafting | 30m Showcase | 10m Awards & Graduation</p>
+
+        <!-- Step 1 -->
+        <div class="step-box">
+          <div class="step-title">
+            <span class="step-number purple-num">1</span>
+            <span>Shake Sensor Code (15 min)</span>
+          </div>
+          <p>Let's make our pet play when we physically shake it! We use the micro:bit's built-in accelerometer sensor. When the user shakes the board, it resets our energy counter and plays a musical chime:</p>
+          
+          <div style="margin: 0.75rem 0; display: flex; flex-direction: column;">
+            <div><div class="mc-block mc-input">on shake</div></div>
+            <div><div class="mc-block mc-variables" style="margin-left: 20px;">set <span class="mc-input-select">energy</span> to <span class="mc-input-val">5</span></div></div>
+            <div><div class="mc-block mc-basic" style="margin-left: 20px;">show icon <span class="mc-input-select">Heart</span></div></div>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step-box">
+          <div class="step-title">
+            <span class="step-number purple-num">2</span>
+            <span>Cardboard & Deco Crafting Studio (45 min)</span>
+          </div>
+          <p>Our pet needs a body! We unplug the board from our computers and connect the battery packs. Then, we open the crafting bins:</p>
+          <ol class="step-list">
+            <li><strong>Build a Cradle:</strong> Fold and tape cardstock or cardboard sheets to make a protective cradle holding the board and battery pack securely.</li>
+            <li><strong>Design the Face:</strong> Glue googly eyes, pipe cleaners, felt ears, and stickers onto the cardboard to matching your screen expressions.</li>
+            <li><strong>Make it Wearable:</strong> Attach the wrist strap or neck lanyard so you can walk your pet (and count steps) safely!</li>
+          </ol>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step-box">
+          <div class="step-title">
+            <span class="step-number purple-num">3</span>
+            <span>Showcase Adoption Play-Night (30 min)</span>
+          </div>
+          <p>We transform the room into a micro:pet Adoption Center. Parents and friends arrive. Each student gets a desk space to present their creation, explain their logic, and let visitors test if they can keep the pet happy and fed!</p>
+        </div>
+      </section>
+
+      <!-- Completed Code templates -->
+      <section id="firmware" class="lesson-section">
+        <span class="badge badge-purple">HEX Source Codes</span>
+        <h2>💾 Completed micro:pet Code Templates</h2>
+        <p>If you want to view the final files or restore code, switch your MakeCode editor from <strong>Blocks</strong> to <strong>JavaScript</strong>, paste the templates below, and switch back to <strong>Blocks</strong> to see the blocks render instantly!</p>
+        
+        <div class="card" style="margin-top: 1.5rem;">
+          <h3 style="font-size: 1.1rem; color: var(--neon-green); margin-bottom: 0.5rem;">Week 1 & 2: Food Variable & A/B Buttons</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">Initializes the energy counter and maps Button A to replenish and show the score.</p>
+          <pre class="code-block" style="font-size: 0.8rem;"><code class="code-block">let energy = 0
+energy = 5
+basic.showIcon(IconNames.Happy)
+
+input.onButtonPressed(Button.A, function () {
+    energy += 1
+    basic.showNumber(energy)
+})
+
+input.onButtonPressed(Button.B, function () {
+    basic.showIcon(IconNames.Asleep)
+})
+
+basic.forever(function () {
+    basic.pause(10000)
+    energy += -1
+    if (energy < 0) {
+        energy = 0
+    }
+})</code></pre>
+        </div>
+
+        <div class="card" style="margin-top: 1.5rem;">
+          <h3 style="font-size: 1.1rem; color: var(--neon-cyan); margin-bottom: 0.5rem;">Week 3 & 4: Full Code (If/Else, Temperature & Shake)</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">Fully compiled firmware code featuring automatic condition checking, temperature shivering, and shake to play.</p>
+          <pre class="code-block" style="font-size: 0.8rem;"><code class="code-block">let energy = 5
+basic.showIcon(IconNames.Happy)
+
+input.onButtonPressed(Button.A, function () {
+    energy += 1
+    basic.showIcon(IconNames.Duck)
+    basic.pause(500)
+})
+
+input.onButtonPressed(Button.B, function () {
+    basic.showNumber(energy)
+})
+
+input.onGesture(Gesture.Shake, function () {
+    energy = 5
+    basic.showIcon(IconNames.Heart)
+    basic.pause(500)
+})
+
+basic.forever(function () {
+    basic.pause(5000) // Decay in simulator
+    energy += -1
+    if (energy < 0) {
+        energy = 0
+    }
+})
+
+basic.forever(function () {
+    if (input.temperature() < 18) {
+        basic.showString("COLD!")
+        basic.showIcon(IconNames.Confused)
+    } else {
+        if (energy < 3) {
+            basic.showIcon(IconNames.Sad)
+        } else {
+            basic.showIcon(IconNames.Happy)
+        }
+    }
+    basic.pause(1000)
+})</code></pre>
+        </div>
+      </section>
+
+      <!-- Troubleshooting -->
+      <section id="troubleshooting" class="lesson-section">
+        <span class="badge badge-pink">Diagnostics</span>
+        <h2>🐛 Diagnostic Cheat Sheet & Logs</h2>
+        <p>If your micro:bit is not behaving properly, run through this quick hardware checklist. Students can use the live simulated terminal output below to diagnose common USB errors.</p>
+        
+        <div class="card" style="margin-top: 1.5rem; border-color: rgba(255, 46, 147, 0.25);">
+          <h3 style="font-size: 1.15rem; color: #fff; margin-bottom: 1rem;">Common Error Checklist</h3>
+          
+          <ul class="hardware-list" style="margin-top: 1rem;">
+            <li><strong>Screen is completely blank:</strong> Make sure the USB cable is fully plugged in or the battery pack switch is toggled to ON. Check if the battery pack cord is damaged.</li>
+            <li><strong>The download failed:</strong> Unplug the USB cable from your laptop, wait 2 seconds, and plug it back in. Try using **Method B (File drag-and-drop)** if WebUSB fails.</li>
+            <li><strong>Variables show negative values:</strong> Make sure you added an IF condition to check if `energy < 0`, resetting it to `0` inside the forever decay loop.</li>
+            <li><strong>Pet shivers constantly:</strong> The temperature sensor reads Celsius. Check if you set the threshold to `18` (cold) instead of `18` Fahrenheit!</li>
+          </ul>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-grid">
+      <div>
+        <a href="index.html" class="footer-logo" id="footerLogo"><span>micro:pet</span> friend</a>
+        <p style="font-size: 0.85rem; margin-top: 1rem; max-width: 250px;">
+          A creative coding and hardware design workshop series for kids. Powered by micro:bit.
+        </p>
+      </div>
+      <div>
+        <h4 style="font-family: var(--font-game); font-size: 0.55rem; margin-bottom: 1rem; color: #fff;">Navigation</h4>
+        <ul class="footer-links">
+          <li><a href="index.html">Details & Specs</a></li>
+          <li><a href="curriculum.html">Curriculum Portal</a></li>
+          <li><a href="signup.html">Student Signup</a></li>
+          <li><a href="internal.html">Internal Administration</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 style="font-family: var(--font-game); font-size: 0.55rem; margin-bottom: 1rem; color: #fff;">References</h4>
+        <ul class="footer-links">
+          <li><a href="https://makecode.microbit.org/" target="_blank">Microsoft MakeCode</a></li>
+          <li><a href="https://microbit.org/" target="_blank">micro:bit Foundation</a></li>
+          <li><a href="https://studio.code.org/" target="_blank">Code.org Grade 5 Maker</a></li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="container copyright">
+      <span id="footerCopyright">© 2026 micro:pet friend. All rights reserved.</span>
+      <span style="color: var(--neon-green);">Built with Antigravity 💚</span>
+    </div>
+  </footer>
+
+  <script>
+    // Sync settings on load
+    window.addEventListener('DOMContentLoaded', () => {
+      const settings = JSON.parse(localStorage.getItem('microbit_pet_settings'));
+      if (settings) {
+        const title = settings.title || "micro:pet friend";
+        document.getElementById('headerLogo').innerHTML = `<span>${title.split(' ')[0]}</span> ${title.split(' ').slice(1).join(' ')}`;
+        document.getElementById('footerLogo').innerHTML = `<span>${title.split(' ')[0]}</span> ${title.split(' ').slice(1).join(' ')}`;
+        document.getElementById('footerCopyright').textContent = `© 2026 ${title}. All rights reserved.`;
+        document.getElementById('portalMainTitle').textContent = `${title} Syllabus Portal`;
+      }
+    });
+  </script>
+</body>
+</html>
